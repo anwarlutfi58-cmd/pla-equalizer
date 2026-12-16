@@ -123,7 +123,7 @@ class TampilanEqualizerTest {
     fun layarEqualizerLabelPitaBersih() {
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription(
-            "Equalizer, Pita 31 Hz sampai 16 kHz"
+            "Equalizer, Karakter 31 Hz sampai 16 kHz"
         ).performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription("Kontrol per saluran")

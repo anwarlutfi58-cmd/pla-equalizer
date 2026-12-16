@@ -120,7 +120,7 @@ fun AplEqualizer(versi: String) {
                         PlaMenuRow(
                             icon = PlaIcons.Sound,
                             title = "Equalizer",
-                            subtitle = "Pita 31 Hz sampai 16 kHz"
+                            subtitle = "Karakter 31 Hz sampai 16 kHz"
                         ) { layar = Layar.EQUALIZER }
                         PlaHairline()
                         PlaMenuRow(
@@ -386,7 +386,7 @@ fun AplEqualizer(versi: String) {
                         })
                         Spacer(Modifier.height(PlaSpacing.l))
                         Text(
-                            "Geser pita di menu Equalizer saat musik " +
+                            "Geser karakter pita di Equalizer saat musik " +
                                 "bermain, perubahan langsung terdengar.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
