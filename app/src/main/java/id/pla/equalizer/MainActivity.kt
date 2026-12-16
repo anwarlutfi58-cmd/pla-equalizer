@@ -364,26 +364,26 @@ fun AplEqualizer(versi: String) {
                             }
                         }
                         Spacer(Modifier.height(PlaSpacing.m))
-                        PlaPrimaryButton(text = "Pilih berkas musik") {
+                        PlaPrimaryButton(text = "Pilih berkas musik", onClick = {
                             pemilih.launch(arrayOf("audio/*"))
-                        }
+                        })
                         Spacer(Modifier.height(PlaSpacing.m))
-                        PlaSecondaryButton(text = "Putar musik contoh") {
+                        PlaSecondaryButton(text = "Putar musik contoh", onClick = {
                             pemutar.mainkanContoh()
-                        }
+                        })
                         Spacer(Modifier.height(PlaSpacing.m))
-                        PlaSecondaryButton(text = "Jeda atau lanjut") {
+                        PlaSecondaryButton(text = "Jeda atau lanjut", onClick = {
                             status = pemutar.jedaAtauLanjut()
-                        }
+                        })
                         Spacer(Modifier.height(PlaSpacing.m))
-                        PlaSecondaryButton(text = "Berhenti") {
+                        PlaSecondaryButton(text = "Berhenti", onClick = {
                             if (pemutar.sedangMain) {
                                 pemutar.hentikan()
                                 status = "Musik berhenti"
                             } else {
                                 status = "Belum ada musik yang diputar"
                             }
-                        }
+                        })
                         Spacer(Modifier.height(PlaSpacing.l))
                         Text(
                             "Geser pita di menu Equalizer saat musik " +
