@@ -224,12 +224,26 @@ fun AplEqualizer(versi: String) {
                             else -> " kiri"
                         }
 
+                        PlaSectionTitle("Volume saluran")
+                        BarisGeser(
+                            label = "Volume$namaSaluran",
+                            nilaiDb = atur.volumeSaluranDb,
+                            rentang = -24f..6f,
+                            saatUbah = { atur.volumeSaluranDb = it; segar++ },
+                            saatSelesai = {
+                                simpanDanTerapkan(
+                                    "Volume$namaSaluran " +
+                                        formatDb(atur.volumeSaluranDb)
+                                )
+                            }
+                        )
+
                         PlaSectionTitle("Pilihan cepat")
                         Row(modifier = Modifier.fillMaxWidth()) {
                             OutlinedButton(
                                 onClick = {
                                     atur.ratakan()
-                                    simpanDanTerapkan("Semua pita rata")
+                                    simpanDanTerapkan("Semua karakter pita rata")
                                 },
                                 modifier = Modifier
                                     .weight(1f)
@@ -239,10 +253,10 @@ fun AplEqualizer(versi: String) {
                             OutlinedButton(
                                 onClick = {
                                     atur.ratakan()
-                                    atur.pitaDb[1] = 4f
-                                    atur.pitaDb[2] = 5f
-                                    atur.pitaDb[3] = 3f
-                                    atur.pitaDb[5] = 1f
+                                    atur.karakterPitaDb[1] = 4f
+                                    atur.karakterPitaDb[2] = 5f
+                                    atur.karakterPitaDb[3] = 3f
+                                    atur.karakterPitaDb[5] = 1f
                                     simpanDanTerapkan("Bass hangat dipilih")
                                 },
                                 modifier = Modifier
@@ -253,10 +267,10 @@ fun AplEqualizer(versi: String) {
                             OutlinedButton(
                                 onClick = {
                                     atur.ratakan()
-                                    atur.pitaDb[8] = 1f
-                                    atur.pitaDb[11] = 2f
-                                    atur.pitaDb[13] = 3f
-                                    atur.pitaDb[14] = 2f
+                                    atur.karakterPitaDb[8] = 1f
+                                    atur.karakterPitaDb[11] = 2f
+                                    atur.karakterPitaDb[13] = 3f
+                                    atur.karakterPitaDb[14] = 2f
                                     simpanDanTerapkan("Jernih dipilih")
                                 },
                                 modifier = Modifier
@@ -265,19 +279,19 @@ fun AplEqualizer(versi: String) {
                             ) { Text("Jernih") }
                         }
 
-                        PlaSectionTitle("Pita frekuensi")
+                        PlaSectionTitle("Karakter pita")
                         PITA_PLA.forEachIndexed { indeks, pita ->
                             BarisGeser(
-                                label = "Pita ${pita.nama}$namaSaluran",
-                                nilaiDb = atur.pitaDb[indeks],
+                                label = "Karakter ${pita.nama}$namaSaluran",
+                                nilaiDb = atur.karakterPitaDb[indeks],
                                 saatUbah = { nilai ->
-                                    atur.pitaDb[indeks] = nilai
+                                    atur.karakterPitaDb[indeks] = nilai
                                     segar++
                                 },
                                 saatSelesai = {
                                     simpanDanTerapkan(
-                                        "Pita ${pita.nama}$namaSaluran " +
-                                            formatDb(atur.pitaDb[indeks])
+                                        "Karakter ${pita.nama}$namaSaluran " +
+                                            formatKarakter(atur.karakterPitaDb[indeks])
                                     )
                                 }
                             )
@@ -399,10 +413,20 @@ fun formatDb(db: Float): String {
     }
 }
 
+fun formatKarakter(db: Float): String {
+    val bulat = db.roundToInt()
+    return when {
+        bulat > 0 -> "naik $bulat"
+        bulat < 0 -> "turun ${-bulat}"
+        else -> "rata"
+    }
+}
+
 @Composable
 private fun BarisGeser(
     label: String,
     nilaiDb: Float,
+    rentang: ClosedFloatingPointRange<Float> = -12f..12f,
     saatUbah: (Float) -> Unit,
     saatSelesai: () -> Unit
 ) {
@@ -423,7 +447,8 @@ private fun BarisGeser(
                     .clearAndSetSemantics {}
             )
             Text(
-                formatDb(nilaiDb),
+                if (label.startsWith("Karakter")) formatKarakter(nilaiDb)
+                else formatDb(nilaiDb),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.clearAndSetSemantics {}
@@ -433,14 +458,19 @@ private fun BarisGeser(
             value = nilaiDb,
             onValueChange = { saatUbah(it.roundToInt().toFloat()) },
             onValueChangeFinished = saatSelesai,
-            valueRange = -12f..12f,
-            steps = 23,
+            valueRange = rentang,
+            steps = (rentang.endInclusive - rentang.start).toInt() - 1,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = PlaSpacing.touchMin)
                 .semantics {
                     contentDescription = label
-                    stateDescription = formatDb(nilaiDb)
+                    stateDescription =
+                        if (label.startsWith("Karakter")) {
+                            formatKarakter(nilaiDb)
+                        } else {
+                            formatDb(nilaiDb)
+                        }
                 }
         )
     }
@@ -451,8 +481,9 @@ private fun BantuanIsi() {
     val paragraf = listOf(
         "Cara mencoba" to
             "Buka Pemutar musik, ketuk Putar musik contoh. Lalu kembali, " +
-            "buka Equalizer, naikkan pita 44 Hz dan dengarkan bass-nya " +
-            "tetap panjang dan halus bergetar, hanya volumenya yang naik.",
+            "buka Equalizer, naikkan karakter 44 Hz dan dengarkan " +
+            "bass-nya tetap panjang dan halus bergetar, karakternya " +
+            "yang menguat, bukan berubah jadi kasar.",
         "Kontrol per saluran" to
             "Nyalakan Kontrol per saluran bila kiri dan kanan mau diatur " +
             "sendiri-sendiri. Matikan bila kedua saluran mau jadi satu. " +
@@ -468,10 +499,16 @@ private fun BantuanIsi() {
             "membatasi jalan ini, jadi hasilnya bisa berbeda tiap " +
             "aplikasi. Di Pemutar musik PLA, mesin suara buatan " +
             "sendiri bekerja penuh dan pasti.",
+        "Volume dan karakter" to
+            "Volume jadi satu per saluran: kanan ya kanan, kiri ya " +
+            "kiri. Pita equalizer adalah kontrol karakter, bukan " +
+            "volume. Volume sendiri per jalur hanya milik crossover " +
+            "rendah, tengah, dan tinggi, karena karakternya sendiri.",
         "Mesin suara sendiri" to
             "Pita, crossover, dan kehangatan di pemutar PLA dihitung " +
             "mesin buatan sendiri, bukan mesin equalizer orang lain. " +
-            "Karakter tiap pita tetap, yang digeser hanya volumenya."
+            "Karakter tiap pita tetap konsisten saat dinaikkan dan " +
+            "tidak terpengaruh volume saluran."
     )
     paragraf.forEach { (judul, isi) ->
         PlaSectionTitle(judul)

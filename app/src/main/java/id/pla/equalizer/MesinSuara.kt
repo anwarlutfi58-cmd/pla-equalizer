@@ -13,11 +13,13 @@ import kotlin.math.tanh
  *
  * Prinsip sesuai syarat Bos rasa:
  * 1. Karakter tiap pita ditentukan saringan yang tetap.
- * 2. Sesudah pita diekstrak, yang diubah hanya volume pita itu
- *    (pengali skalar), jadi karakter bass 44 Hz yang panjang dan
- *    bergetar halus tetap sama saat volumenya dinaikkan.
- * 3. Volume perangkat lunak adalah pengali murni paling akhir,
- *    sehingga karakter tidak berubah oleh volume.
+ * 2. Pita equalizer adalah kontrol karakter, bukan volume:
+ *    menaikkan karakter pita 44 Hz memperkuat bass-nya yang
+ *    panjang dan bergetar halus tanpa mengubah karakternya.
+ * 3. Volume jadi satu per saluran: kanan sendiri, kiri sendiri.
+ *    Volume saluran adalah pengali murni paling akhir, sehingga
+ *    karakter tiap pita tidak berubah oleh volume saluran.
+ *    Volume sendiri per jalur hanya milik crossover.
  * 4. Pengolahan pada laju contoh 2x lebih tinggi (oversampling)
  *    supaya saturasi lembut tidak melipat harmonik jadi alias kasar.
  *
@@ -50,20 +52,22 @@ val PITA_PLA: List<Pita> = listOf(
 const val SILANG_RENDAH_HZ = 120.0
 const val SILANG_TINGGI_HZ = 3000.0
 
-/** Pengaturan satu saluran. Volume pita dalam dB, -12 sampai +12. */
+/** Pengaturan satu saluran: karakter tiap pita dan satu volume saluran. */
 class PengaturanSaluran(
-    val pitaDb: FloatArray = FloatArray(PITA_PLA.size),
+    val karakterPitaDb: FloatArray = FloatArray(PITA_PLA.size),
+    var volumeSaluranDb: Float = 0f,
     var jalurRendahDb: Float = 0f,
     var jalurTengahDb: Float = 0f,
     var jalurTinggiDb: Float = 0f,
     var kehangatan: Boolean = true
 ) {
     fun salin(): PengaturanSaluran = PengaturanSaluran(
-        pitaDb.copyOf(), jalurRendahDb, jalurTengahDb, jalurTinggiDb, kehangatan
+        karakterPitaDb.copyOf(), volumeSaluranDb,
+        jalurRendahDb, jalurTengahDb, jalurTinggiDb, kehangatan
     )
 
     fun ratakan() {
-        pitaDb.fill(0f)
+        karakterPitaDb.fill(0f)
         jalurRendahDb = 0f
         jalurTengahDb = 0f
         jalurTinggiDb = 0f
@@ -71,7 +75,7 @@ class PengaturanSaluran(
 
     fun doronganTerbesarDb(): Float {
         var terbesar = 0f
-        for (db in pitaDb) if (db > terbesar) terbesar = db
+        for (db in karakterPitaDb) if (db > terbesar) terbesar = db
         if (jalurRendahDb > terbesar) terbesar = jalurRendahDb
         if (jalurTengahDb > terbesar) terbesar = jalurTengahDb
         if (jalurTinggiDb > terbesar) terbesar = jalurTinggiDb
@@ -251,14 +255,14 @@ class MesinSaluran(val lajuContoh: Int = 48000) {
         var x = xMasuk
         if (p.kehangatan) x = saturasiLembut(x)
 
-        // Bank pita paralel: keluar = masuk + jumlah((volume-1) * pita).
-        // Pita 0 dB menyumbang tepat nol; karakter saringan tidak
-        // pernah berubah, yang berubah hanya pengali volumenya.
+        // Bank pita paralel: keluar = masuk + jumlah((karakter-1) * pita).
+        // Kontrol pita menaikkan karakternya saja; saringan pita
+        // tetap, jadi bentuk karakternya tidak pernah berubah.
         var y = x
         for (i in saringanPita.indices) {
             val saringan = saringanPita[i]
             saringan.proses(x)
-            val db = p.pitaDb[i].toDouble()
+            val db = p.karakterPitaDb[i].toDouble()
             if (db != 0.0) {
                 y += (dbKeLinear(db) - 1.0) * saringan.pita
             }
@@ -275,7 +279,7 @@ class MesinSaluran(val lajuContoh: Int = 48000) {
         val jumlah = rendah + tengah + tinggi
         // Pembatas lembut paling akhir sebelum volume master:
         // puncak besar melunak bertahap, tidak terpotong kasar,
-        // dan volume pita yang dinaikkan tetap benar-benar naik.
+        // dan karakter pita yang dinaikkan tetap benar-benar naik.
         val ambang = 0.85
         val besar = kotlin.math.abs(jumlah)
         return if (besar <= ambang) jumlah
@@ -295,8 +299,10 @@ class MesinSaluran(val lajuContoh: Int = 48000) {
             posisiTurun = (posisiTurun + 1) % riwayatTurun.size
             if (f == faktor - 1) keluar = turun
         }
-        // Volume master: pengali murni paling akhir.
-        return keluar * volumeMaster
+        // Volume satu per saluran, pengali murni paling akhir,
+        // lalu volume master perangkat lunak juga murni skalar.
+        return keluar * dbKeLinear(pengaturan.volumeSaluranDb.toDouble()) *
+            volumeMaster
     }
 
     fun prosesBlok(masuk: FloatArray, keluar: FloatArray, jumlah: Int) {

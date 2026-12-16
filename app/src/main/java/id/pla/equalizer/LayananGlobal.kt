@@ -138,9 +138,9 @@ class LayananGlobal : Service() {
         for (saluran in 0..1) {
             val atur = KeadaanSuara.pengaturanUntuk(saluranKanan = saluran == 1)
             try {
-                // Gain masukan rata; pembatas DynamicsProcessing
-                // menjaga puncak supaya tidak pecah kasar.
-                dp.setInputGainbyChannel(saluran, 0f)
+                // Volume jadi satu per saluran: kanan ya kanan,
+                // kiri ya kiri. Pembatas menjaga puncak.
+                dp.setInputGainbyChannel(saluran, atur.volumeSaluranDb)
                 for (i in PITA_PLA.indices) {
                     val potong = if (i < PITA_PLA.lastIndex) {
                         sqrt(PITA_PLA[i].frekuensiHz * PITA_PLA[i + 1].frekuensiHz)
@@ -148,7 +148,7 @@ class LayananGlobal : Service() {
                         20000.0
                     }
                     val pita = DynamicsProcessing.EqBand(
-                        true, potong.toFloat(), atur.pitaDb[i]
+                        true, potong.toFloat(), atur.karakterPitaDb[i]
                     )
                     dp.setPreEqBandByChannelIndex(saluran, i, pita)
                 }

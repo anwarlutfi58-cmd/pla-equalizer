@@ -2,16 +2,19 @@
 
 Equalizer dan crossover buatan sendiri dari nol, perintah Bos rasa.
 
-Kebaruan kita: selama ini yang punya kontrol volume hanya crossover
-(low, mid, high), equalizer hanya mengikuti musik dan yang bisa
-dikontrol hanya frekuensinya. Di PLA Equalizer, tiap pita frekuensi
-punya volumenya sendiri seperti crossover, dan karakter tiap pita
-tetap: yang berubah hanya volumenya.
+Rancangan Bos: volume jadi satu per saluran, kanan ya kanan, kiri
+ya kiri. Pita equalizer adalah kontrol karakter: menaikkan
+karakter pita seperti 60 Hz memperkuat karakternya saja, tidak ada
+volume per pita. Volume sendiri per jalur hanya milik crossover
+(low, mid, high), karena karakternya dia sendiri. Karakter tiap
+pita tetap konsisten saat dinaikkan dan tidak terpengaruh volume
+saluran.
 
-- Pita 31 Hz sampai 16 kHz, termasuk pita 44 Hz yang bass-nya
-  panjang dan bergetar halus.
-- Kontrol per saluran: kiri dan kanan sendiri-sendiri, bisa
-  dinyalakan dan dimatikan. Mati berarti kedua saluran jadi satu.
+- Karakter pita 31 Hz sampai 16 kHz, termasuk pita 44 Hz yang
+  bass-nya panjang dan bergetar halus.
+- Satu volume per saluran, dengan kontrol per saluran kanan/kiri
+  yang bisa dinyalakan dan dimatikan. Mati berarti kedua saluran
+  jadi satu.
 - Crossover rendah, tengah, tinggi dengan volume tiap jalur.
   Karakter jalur rendah lembut dan panjang.
 - Kehangatan analog lembut, pengolahan laju contoh lebih tinggi.

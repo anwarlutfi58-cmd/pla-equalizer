@@ -10,9 +10,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Uji mesin suara buatan sendiri: volume per pita seperti crossover
- * (kebaruan PLA), karakter pita tetap, kontrol per saluran,
- * kemandirian jalur crossover, dan bass konsisten terhadap volume.
+ * Uji mesin suara buatan sendiri: kontrol karakter per pita,
+ * satu volume per saluran kanan/kiri, volume jalur hanya milik
+ * crossover, dan karakter konsisten terhadap volume saluran.
  */
 class MesinSuaraTest {
 
@@ -55,11 +55,11 @@ class MesinSuaraTest {
     }
 
     @Test
-    fun volumePita60NaikEnamDesibel() {
+    fun karakterPita60NaikEnamDesibel() {
         val masuk = nada(60.0, 1.0)
         val rata = prosesSatu(masuk, rataTanpaHangat())
         val naik = rataTanpaHangat().apply {
-            pitaDb[PITA_PLA.indexOfFirst { it.frekuensiHz == 60.0 }] = 6f
+            karakterPitaDb[PITA_PLA.indexOfFirst { it.frekuensiHz == 60.0 }] = 6f
         }
         val hasil = prosesSatu(masuk, naik)
         val selisihDb = 20 * log10(rms(hasil) / rms(rata))
@@ -77,7 +77,7 @@ class MesinSuaraTest {
         }
         fun bentukEkor(naikDb: Float): DoubleArray {
             val atur = rataTanpaHangat().apply {
-                pitaDb[PITA_PLA.indexOfFirst { it.frekuensiHz == 44.0 }] = naikDb
+                karakterPitaDb[PITA_PLA.indexOfFirst { it.frekuensiHz == 44.0 }] = naikDb
             }
             val y = prosesSatu(masuk, atur)
             val ekor = DoubleArray(5)
@@ -111,7 +111,7 @@ class MesinSuaraTest {
                 0.1 * sin(2 * PI * 1000.0 * it / fs)).toFloat()
         }
         val atur = PengaturanSaluran().apply {
-            pitaDb[PITA_PLA.indexOfFirst { it.frekuensiHz == 60.0 }] = 9f
+            karakterPitaDb[PITA_PLA.indexOfFirst { it.frekuensiHz == 60.0 }] = 9f
         }
         val penuh = prosesSatu(masuk, atur, 1.0)
         val pelan = prosesSatu(masuk, atur, 0.1)
@@ -134,7 +134,7 @@ class MesinSuaraTest {
         }
         val rata = rataTanpaHangat()
         val kiriNaik = rataTanpaHangat().apply {
-            pitaDb[PITA_PLA.indexOfFirst { it.frekuensiHz == 60.0 }] = 12f
+            karakterPitaDb[PITA_PLA.indexOfFirst { it.frekuensiHz == 60.0 }] = 12f
         }
 
         fun jalankan(
@@ -169,6 +169,55 @@ class MesinSuaraTest {
 
         // Mati: satu kontrol bersama, kedua saluran bergerak sama.
         val bersama = jalankan(false, kiriNaik, rata)
+        var selisihBersama = 0.0
+        for (i in mono.indices) {
+            selisihBersama = maxOf(
+                selisihBersama,
+                abs(bersama[i * 2] - bersama[i * 2 + 1]).toDouble()
+            )
+        }
+        assertEquals(0.0, selisihBersama, 0.0)
+    }
+
+    @Test
+    fun volumeSatuPerSaluranKananKiriSendiri() {
+        val mono = nada(60.0, 0.5)
+        val stereo = FloatArray(mono.size * 2)
+        for (i in mono.indices) {
+            stereo[i * 2] = mono[i]
+            stereo[i * 2 + 1] = mono[i]
+        }
+        fun jalankan(
+            perSaluran: Boolean,
+            kiri: PengaturanSaluran,
+            kanan: PengaturanSaluran
+        ): FloatArray {
+            val mesin = MesinStereo(fs)
+            mesin.kontrolPerSaluran = perSaluran
+            mesin.terapkan(kiri, kanan)
+            val keluar = FloatArray(stereo.size)
+            mesin.prosesStereo(stereo, keluar, mono.size)
+            return keluar
+        }
+        val rata = rataTanpaHangat()
+        val kiriPelan = rataTanpaHangat().apply { volumeSaluranDb = -12f }
+        val dasar = jalankan(true, rata, rata)
+        val hasil = jalankan(true, kiriPelan, rata)
+        var selisihKanan = 0.0
+        for (i in mono.indices) {
+            selisihKanan = maxOf(
+                selisihKanan,
+                abs(hasil[i * 2 + 1] - dasar[i * 2 + 1]).toDouble()
+            )
+        }
+        // Volume kiri turun, kanan tidak berubah sama sekali.
+        assertEquals(0.0, selisihKanan, 0.0)
+        val kiri = FloatArray(mono.size) { hasil[it * 2] }
+        val kiriDasar = FloatArray(mono.size) { dasar[it * 2] }
+        val selisihDb = 20 * log10(rms(kiri) / rms(kiriDasar))
+        assertTrue("volume kiri $selisihDb dB", selisihDb in -12.6..-11.4)
+        // Kontrol per saluran mati: volume bersama untuk keduanya.
+        val bersama = jalankan(false, kiriPelan, rata)
         var selisihBersama = 0.0
         for (i in mono.indices) {
             selisihBersama = maxOf(

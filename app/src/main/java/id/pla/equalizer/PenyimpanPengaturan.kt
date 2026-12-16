@@ -57,8 +57,9 @@ object PenyimpanPengaturan {
     private fun muatSaluran(p: SharedPreferences, awalan: String): PengaturanSaluran {
         val hasil = PengaturanSaluran()
         for (i in PITA_PLA.indices) {
-            hasil.pitaDb[i] = p.getFloat("$awalan-pita-$i", 0f)
+            hasil.karakterPitaDb[i] = p.getFloat("$awalan-pita-$i", 0f)
         }
+        hasil.volumeSaluranDb = p.getFloat("$awalan-volume", 0f)
         hasil.jalurRendahDb = p.getFloat("$awalan-rendah", 0f)
         hasil.jalurTengahDb = p.getFloat("$awalan-tengah", 0f)
         hasil.jalurTinggiDb = p.getFloat("$awalan-tinggi", 0f)
@@ -72,8 +73,9 @@ object PenyimpanPengaturan {
         atur: PengaturanSaluran
     ) {
         for (i in PITA_PLA.indices) {
-            e.putFloat("$awalan-pita-$i", atur.pitaDb[i])
+            e.putFloat("$awalan-pita-$i", atur.karakterPitaDb[i])
         }
+        e.putFloat("$awalan-volume", atur.volumeSaluranDb)
         e.putFloat("$awalan-rendah", atur.jalurRendahDb)
         e.putFloat("$awalan-tengah", atur.jalurTengahDb)
         e.putFloat("$awalan-tinggi", atur.jalurTinggiDb)
