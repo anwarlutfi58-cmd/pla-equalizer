@@ -51,19 +51,7 @@ android {
         }
     }
     testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-            all {
-                // Robolectric mengambil android-all dari cermin
-                // Maven yang sama dengan dependensi lain, supaya
-                // tidak bergantung satu jalur jaringan saja.
-                systemProperty("robolectric.dependency.repo.id", "cermin")
-                systemProperty(
-                    "robolectric.dependency.repo.url",
-                    "https://maven-central.storage-download.googleapis.com/maven2"
-                )
-            }
-        }
+        unitTests { isIncludeAndroidResources = true }
     }
     lint { abortOnError = true }
 }
@@ -86,4 +74,14 @@ dependencies {
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation("androidx.test.ext:junit:1.2.1")
     testImplementation("org.robolectric:robolectric:4.13")
+}
+
+// Robolectric mengambil android-all dari cermin Maven yang sama
+// dengan dependensi lain, supaya tidak bergantung satu jalur saja.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    systemProperty("robolectric.dependency.repo.id", "cermin")
+    systemProperty(
+        "robolectric.dependency.repo.url",
+        "https://maven-central.storage-download.googleapis.com/maven2"
+    )
 }
