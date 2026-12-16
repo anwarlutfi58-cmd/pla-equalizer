@@ -141,18 +141,21 @@ class LayananGlobal : Service() {
                 // Volume jadi satu per saluran: kanan ya kanan,
                 // kiri ya kiri. Pembatas menjaga puncak.
                 dp.setInputGainbyChannel(saluran, atur.volumeSaluranDb)
+                val eq = DynamicsProcessing.Eq(true, true, PITA_PLA.size)
                 for (i in PITA_PLA.indices) {
                     val potong = if (i < PITA_PLA.lastIndex) {
                         sqrt(PITA_PLA[i].frekuensiHz * PITA_PLA[i + 1].frekuensiHz)
                     } else {
                         20000.0
                     }
-                    val pita = DynamicsProcessing.EqBand(
-                        true, potong.toFloat(), atur.karakterPitaDb[i]
+                    eq.setBand(
+                        i,
+                        DynamicsProcessing.EqBand(
+                            true, potong.toFloat(), atur.karakterPitaDb[i]
+                        )
                     )
-                    dp.setPreEqBandByChannelIndex(saluran, i, pita)
                 }
-                dp.setPreEqAllChannelsTo(true)
+                dp.setPreEqByChannelIndex(saluran, eq)
             } catch (e: Exception) {
                 // Satu saluran gagal tidak boleh menjatuhkan layanan.
             }
