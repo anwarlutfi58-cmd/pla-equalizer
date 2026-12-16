@@ -172,7 +172,7 @@ fun AplEqualizer(versi: String) {
                     }
 
                     Layar.EQUALIZER -> {
-                        PlaTopBar(title = "Equalizer") { layar = Layar.BERANDA }
+                        PlaTopBar(title = "Equalizer", onBack = { layar = Layar.BERANDA })
                         PlaLiveStatus(status)
                         key(segar) {
                             PlaCheckRow(
@@ -349,9 +349,9 @@ fun AplEqualizer(versi: String) {
                     }
 
                     Layar.PEMUTAR -> {
-                        PlaTopBar(title = "Pemutar musik") {
+                        PlaTopBar(title = "Pemutar musik", onBack = {
                             layar = Layar.BERANDA
-                        }
+                        })
                         PlaLiveStatus(status)
                         val pemilih = rememberLauncherForActivityResult(
                             ActivityResultContracts.OpenDocument()
@@ -394,7 +394,7 @@ fun AplEqualizer(versi: String) {
                     }
 
                     Layar.BANTUAN -> {
-                        PlaTopBar(title = "Bantuan") { layar = Layar.BERANDA }
+                        PlaTopBar(title = "Bantuan", onBack = { layar = Layar.BERANDA })
                         PlaLiveStatus(status)
                         BantuanIsi()
                     }
