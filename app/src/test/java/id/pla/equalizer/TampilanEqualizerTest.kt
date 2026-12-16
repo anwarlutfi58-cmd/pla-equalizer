@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -82,16 +83,12 @@ class TampilanEqualizerTest {
     @Test
     fun berandaNamaDanVersiSatuKali() {
         composeRule.waitForIdle()
-        assertEquals(
-            1,
-            composeRule.onAllNodesWithText("PLA Equalizer")
-                .fetchSemanticsNodes().size
-        )
-        assertEquals(
-            1,
-            composeRule.onAllNodesWithText("Versi")
-                .fetchSemanticsNodes().size
-        )
+        val jumlahNama = composeRule.onAllNodesWithText("PLA Equalizer")
+            .fetchSemanticsNodes().size
+        assertTrue("nama tampil $jumlahNama kali", jumlahNama == 1)
+        val jumlahVersi = composeRule.onAllNodesWithText("Versi")
+            .fetchSemanticsNodes().size
+        assertTrue("versi tampil $jumlahVersi kali", jumlahVersi == 1)
         composeRule.onNode(
             SemanticsMatcher.expectValue(
                 SemanticsProperties.PaneTitle, "Beranda PLA Equalizer"
@@ -135,7 +132,7 @@ class TampilanEqualizerTest {
             "Pemutar musik, Mesin suara PLA penuh"
         ).performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription("Putar musik contoh")
+        composeRule.onNodeWithText("Putar musik contoh")
             .assertExists()
         simpanTangkapanLayar("pemutar-pla.png")
     }
