@@ -92,7 +92,9 @@ class MesinSuaraTest {
             }
             return DoubleArray(5) { ekor[it] / ekor[0] }
         }
-        val bentuk0 = bentukEkor(0f)
+        // Pada karakter rata keluaran sesudah nada mati memang
+        // diam; bandingkan bentuk ekor karakter naik 6 dan 12.
+        val bentuk0 = bentukEkor(6f)
         val bentuk12 = bentukEkor(12f)
         for (j in 0 until 5) {
             assertTrue(
