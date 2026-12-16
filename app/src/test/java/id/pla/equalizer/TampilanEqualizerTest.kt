@@ -41,8 +41,29 @@ class TampilanEqualizerTest {
         val gambar: Bitmap? = try {
             composeRule.onRoot().captureToImage().asAndroidBitmap()
         } catch (e: Throwable) {
-            println("captureToImage gagal: ${e.message}")
-            null
+            println("captureToImage gagal, mencoba gambar jendela: ${e.message}")
+            try {
+                val akar = composeRule.activity.window.decorView
+                val lebar = if (akar.width > 0) akar.width else 1080
+                val tinggi = if (akar.height > 0) akar.height else 1920
+                akar.measure(
+                    android.view.View.MeasureSpec.makeMeasureSpec(
+                        lebar, android.view.View.MeasureSpec.EXACTLY
+                    ),
+                    android.view.View.MeasureSpec.makeMeasureSpec(
+                        tinggi, android.view.View.MeasureSpec.EXACTLY
+                    )
+                )
+                akar.layout(0, 0, lebar, tinggi)
+                val bitmap = Bitmap.createBitmap(
+                    lebar, tinggi, Bitmap.Config.ARGB_8888
+                )
+                akar.draw(android.graphics.Canvas(bitmap))
+                bitmap
+            } catch (e2: Throwable) {
+                println("Tangkapan layar gagal dibuat: ${e2.message}")
+                null
+            }
         }
         if (gambar == null) return
         try {
