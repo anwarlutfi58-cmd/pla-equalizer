@@ -51,7 +51,19 @@ android {
         }
     }
     testOptions {
-        unitTests { isIncludeAndroidResources = true }
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                // Robolectric mengambil android-all dari cermin
+                // Maven yang sama dengan dependensi lain, supaya
+                // tidak bergantung satu jalur jaringan saja.
+                systemProperty("robolectric.dependency.repo.id", "cermin")
+                systemProperty(
+                    "robolectric.dependency.repo.url",
+                    "https://maven-central.storage-download.googleapis.com/maven2"
+                )
+            }
+        }
     }
     lint { abortOnError = true }
 }
