@@ -145,7 +145,7 @@ jobs:
               for xml in app/build/test-results/testDebugUnitTest/*.xml; do
                 [ -f "$xml" ] || continue
                 grep -A2 "<failure" "$xml" | head -n 20 || true
-                gagal_uji=$(grep -m1 -oE 'message="[^"]+"' "$xml" || true)
+                gagal_uji=$(python3 -c "import sys,xml.etree.ElementTree as ET; akar=ET.parse(sys.argv[1]).getroot(); print(' | '.join((tc.get('classname','')+'.'+tc.get('name','')+': '+(f.get('message') or '')[:300]) for tc in akar.iter('testcase') for f in tc.iter('failure')))" "$xml" || true)
                 if [ -n "$gagal_uji" ]; then
                   echo "::error::Uji gagal: $gagal_uji"
                 fi
