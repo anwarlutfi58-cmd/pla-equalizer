@@ -1,0 +1,1186 @@
+catatan Inti DSP equalizer dan crossover PLA dalam Bahasa
+catatan Nusantara, port dari equalizer_suara.py mengikuti
+catatan syarat Bos rasa yang sudah tercatat:
+catatan 1. Pita 31 Hz sampai 16 kHz, termasuk 44 Hz yang
+catatan    karakternya bass panjang, halus, bergetar,
+catatan    adalah kontrol KARAKTER saja. Tidak ada volume
+catatan    per pita: saringan tiap pita tetap selamanya,
+catatan    kontrolnya hanya memperkuat karakter yang sudah
+catatan    diekstrak saringan itu, jadi bentuk karakternya
+catatan    tidak berubah saat dinaikkan.
+catatan 2. Volume jadi satu per saluran: kanan ya kanan,
+catatan    kiri ya kiri. Kontrol per saluran bisa
+catatan    dinyalakan (kiri dan kanan sendiri-sendiri)
+catatan    atau dimatikan (jadi satu, memakai pengaturan
+catatan    kiri sebagai bersama). Volume saluran adalah
+catatan    pengali murni paling akhir, jadi karakter tidak
+catatan    berubah oleh volume perangkat lunak.
+catatan 3. Volume sendiri per jalur hanya milik crossover
+catatan    rendah, tengah, tinggi, karena karakternya dia
+catatan    sendiri; karakter jalur rendah lembut dan
+catatan    panjang.
+catatan 4. Kehangatan analog dari saturasi lembut
+catatan    asimetris ringan pada titik kerja tetap, pita
+catatan    atas lebar dan lembut supaya frekuensi tinggi
+catatan    tidak kasar. Saturasi adalah satu-satunya
+catatan    tahap nonlinear, jadi hanya dia yang
+catatan    dikelilingi naik laju empat kali dan turun laju
+catatan    empat kali, dua tingkat naik dua kali lalu dua
+catatan    tingkat turun dua kali, dengan saringan
+catatan    FIR sinc Kaiser polifase, supaya harmoniknya
+catatan    tidak melipat menjadi alias kasar. Saturasi
+catatan    berjalan pada laju empat kali, contoh 192000 Hz
+catatan    dari laju asal 48000 Hz. Pita dan crossover
+catatan    linear tidak membuat frekuensi baru, jadi tetap
+catatan    berjalan pada laju asal.
+catatan -
+catatan KEMAMPUAN BAHASA SAAT INI DAN PENDEKATAN SEMENTARA
+catatan Bahasa Nusantara saat ini berangka bulat, belum ada
+catatan jenis pecahan. Semua nilai pecahan di berkas ini
+catatan disimpan sebagai angka bulat berskala titik tetap:
+catatan nilai asli sama dengan angka dibagi skala, skala
+catatan 100000000. Skala ini dipilih supaya hasil kali dua
+catatan nilai berskala tetap jauh di bawah batas angka
+catatan bulat 64 bit walau sinyal internal membesar oleh
+catatan karakter dan volume jalur, dan selisih koefisien
+catatan terhadap rumus aslinya tetap sangat kecil, diukur
+catatan uji_port_equalizer.py. Bagi bulat diasumsikan
+catatan memotong ke arah nol seperti angka bulat bahasa
+catatan saat ini.
+catatan Pengaturan dB ditulis persepuluh dB sebagai angka
+catatan bulat, contoh 60 berarti 6,0 dB, 0 kurang 120
+catatan berarti minus 12,0 dB. Q pita ditulis perseratus,
+catatan contoh 500 berarti Q 5,00 untuk 44 Hz.
+catatan Sampel masuk dan keluar juga berskala: 100000000
+catatan berarti amplitudo 1,0.
+catatan -
+catatan KEBUTUHAN PUSTAKA MATEMATIKA NUSANTARA
+catatan Kata berikut belum ada di bahasa saat ini dan
+catatan dicatat sebagai kebutuhan pustaka matematika
+catatan Nusantara. Selama belum ada, berkas ini memakai
+catatan pendekatan tabel dan deret yang bisa ditulis
+catatan sekarang:
+catatan - jenis pecahan atau desimal asli, menggantikan
+catatan   titik tetap berskala di seluruh berkas ini.
+catatan - tan, untuk koefisien saringan g sama dengan
+catatan   tan pi kali frekuensi bagi laju. Sementara
+catatan   memakai deret tan sudut kecil sesudah sudut
+catatan   dibagi empat, lalu rumus sudut ganda dua kali.
+catatan - sin dan cos, untuk sinc saringan FIR naik turun
+catatan   laju contoh dan FFT. Sin kini dibaca dari tabel
+catatan   kuadran eqTabelSinKuadran 259 entri berskala
+catatan   100000000 interpolasi kuadrat, sama seperti
+catatan   sintesis, sesudah sudut dilipat ke bawah pi
+catatan   bagi 2, dipakai menghitung koefisien FIR sinc
+catatan   Kaiser 65 tap beta 8,6 di hitungFirLaju.
+catatan   Cos belum ada dan tidak dipakai di berkas ini.
+catatan - tanh, untuk saturasi lembut. Sementara memakai
+catatan   deret exp lewat tanh z sama dengan 1 kurang
+catatan   2 bagi exp 2z tambah 1.
+catatan - pangkat pecahan, untuk 10 pangkat dB bagi 20.
+catatan   Sementara memakai tabel pengali tiap 1 dB dari
+catatan   0 sampai 24 dB ditambah deret exp untuk sisa
+catatan   persepuluh dB.
+catatan - akar, untuk k crossover Linkwitz-Riley akar 2
+catatan   dan jendela Kaiser FIR. Akar kini diport
+catatan   sebagai iterasi Newton bilangan bulat untuk
+catatan   jendela Kaiser; k silang tetap ditulis langsung
+catatan   141421356 berskala.
+catatan - pi sebagai konstanta bahasa. Sementara ditulis
+catatan   314159265 berskala.
+catatan - daftar pecahan dan bilangan kompleks, untuk
+catatan   konvolusi FIR lewat FFT seperti di Python.
+catatan   Belum diport dan tidak dibutuhkan di sini:
+catatan   naik turun laju berjalan polifase langsung,
+catatan   195 kali berskala naik dan 195 turun per sampel
+catatan   asal untuk empat kali dua tingkat, tanpa FFT.
+catatan   FFT baru perlu bila tap jauh lebih panjang
+catatan   dari 65.
+catatan -
+catatan BEDA DARI equalizer_suara.py, DICATAT JUJUR
+catatan Naik turun laju di sini mengelilingi saturasi
+catatan lembut saja dan mencapai empat kali; di Python
+catatan bank pita dan crossover ikut berjalan pada laju
+catatan dua kali. Pita dan crossover linear jadi tidak
+catatan membuat alias, bedanya hanya pelengkungan
+catatan koefisien dekat Nyquist, dan hasil ajek pita
+catatan serta crossover di sini sama seperti sebelum
+catatan oversampling diport. Python membuang tunda FIR
+catatan sehingga nol fase per blok; di sini aliran
+catatan sebab-akibat menerima latensi 48 sampel laju
+catatan asal: 16 sampel dari tingkat pertama tiap arah
+catatan dan 8 sampel dari tingkat kedua tiap arah,
+catatan besarnya sama, hanya tertunda. Dua tingkat dua
+catatan kali dipilih sesudah diukur lawan polifase empat
+catatan kali langsung: tap FIR yang sama terbukti cukup
+catatan untuk kedua tingkat karena potong tingkat kedua
+catatan berskala sama, latensinya lebih kecil, dan
+catatan harmonik kelima nada 15 kHz yang dulu melipat
+catatan ke 21 kHz pada laju ganda kini berada di bawah
+catatan Nyquist laju empat kali lalu dibuang saringan
+catatan turun. Harmonik di atas Nyquist laju empat kali
+catatan tetap melipat di laju itu sendiri lalu ditekan
+catatan saringan turun; oversampling empat kali menekan
+catatan alias jauh, bukan menghapus semua, dan sisa
+catatan terukurnya dicatat uji_port_equalizer.py.
+catatan Keadaan saringan di sini menetap antar sampel dan
+catatan antar blok, seperti aliran suara sungguhan, dan
+catatan semua 15 pita selalu diproses supaya keadaannya
+catatan selalu hangat walau karakternya nol. Di Python
+catatan keadaan dibuat baru tiap blok dan pita berkarakter
+catatan nol dilewati. Hasil ajeknya sama, perilaku di
+catatan awal blok dan saat karakter diubah di tengah
+catatan aliran lebih benar di sini.
+catatan Berkas ini pustaka inti saja, bukan aplikasi dan
+catatan bukan layar. Equalizer aplikasi hanya dibuat
+catatan sesudah Nusantara terbukti 100 persen. Berkas ini
+catatan belum disusun dan belum dijalankan penyusun
+catatan Nusantara; rumusnya dibuktikan uji Python yang
+catatan meniru aritmetika titik tetapnya persis dan
+catatan membandingkan dengan equalizer_suara.py.
+catatan -
+catatan Cara pakai: panggil siapkanEqualizer dengan laju
+catatan contoh, atur karakter volume dan jalur lewat
+catatan fungsi atur, panggil hitungPengali, lalu panggil
+catatan prosesSampel untuk tiap sampel. Saluran 0 kiri,
+catatan saluran 1 kanan.
+
+buat skala sama dengan 100000000
+buat piBerskala sama dengan 314159265
+buat lajuContoh sama dengan 48000
+buat silangRendahHz sama dengan 120
+buat silangTinggiHz sama dengan 3000
+catatan TAMBALAN uji terukur 2026-12-20: kehangatan
+catatan baku 70 menjadi 50 dan bias saturasi menjadi
+catatan 10000000. Sebelumnya THD nada amp 0,5 terukur
+catatan 1,118 persen didominasi harmonik ketiga kasar;
+catatan sesudahnya di bawah 1 persen dan harmonik
+catatan kedua hangat yang dominan.
+buat kehangatanPerseratus sama dengan 50
+buat kontrolPerSaluran sama dengan 0
+buat volumeKiriPersepuluhDb sama dengan 0
+buat volumeKananPersepuluhDb sama dengan 0
+buat volumeJalurRendahPersepuluhDb sama dengan 0
+buat volumeJalurTengahPersepuluhDb sama dengan 0
+buat volumeJalurTinggiPersepuluhDb sama dengan 0
+buat karakterKiri berjenis daftar angka sama dengan daftar
+buat karakterKanan berjenis daftar angka sama dengan daftar
+buat eqPitaHz berjenis daftar angka sama dengan daftar
+buat eqQPitaPerseratus berjenis daftar angka sama dengan daftar
+buat eqTabelDb berjenis daftar angka sama dengan daftar
+buat eqGPita berjenis daftar angka sama dengan daftar
+buat eqKPita berjenis daftar angka sama dengan daftar
+buat eqPengaliKarakterKiri berjenis daftar angka sama dengan daftar
+buat eqPengaliKarakterKanan berjenis daftar angka sama dengan daftar
+buat eqS1PitaKiri berjenis daftar angka sama dengan daftar
+buat eqS2PitaKiri berjenis daftar angka sama dengan daftar
+buat eqS1PitaKanan berjenis daftar angka sama dengan daftar
+buat eqS2PitaKanan berjenis daftar angka sama dengan daftar
+buat eqS1SilangKiri berjenis daftar angka sama dengan daftar
+buat eqS2SilangKiri berjenis daftar angka sama dengan daftar
+buat eqS1SilangKanan berjenis daftar angka sama dengan daftar
+buat eqS2SilangKanan berjenis daftar angka sama dengan daftar
+buat eqGSilangRendah sama dengan 0
+buat eqGSilangTinggi sama dengan 0
+buat eqKSilang sama dengan 141421356
+buat eqPengaliJalurRendah sama dengan 100000000
+buat eqPengaliJalurTengah sama dengan 100000000
+buat eqPengaliJalurTinggi sama dengan 100000000
+buat eqPengaliVolumeKiri sama dengan 100000000
+buat eqPengaliVolumeKanan sama dengan 100000000
+buat eqDorongan sama dengan 0
+buat eqTBias sama dengan 0
+buat eqPenyebutSaturasi sama dengan 100000000
+buat eqHasilRendah sama dengan 0
+buat eqHasilTinggi sama dengan 0
+buat eqKeadaan1Baru sama dengan 0
+buat eqKeadaan2Baru sama dengan 0
+buat eqJumlahTapFir sama dengan 65
+buat eqBetaKaiserBerskala sama dengan 860000000
+buat eqPotongFirHz sama dengan 21800
+buat eqFirLaju berjenis daftar angka sama dengan daftar
+buat eqRiwayatMasuk berjenis daftar angka sama dengan daftar
+buat eqRiwayatTahap berjenis daftar angka sama dengan daftar
+buat eqRiwayatJenuh berjenis daftar angka sama dengan daftar
+buat eqRiwayatTurun berjenis daftar angka sama dengan daftar
+buat eqKepalaMasuk berjenis daftar angka sama dengan daftar
+buat eqKepalaTahap berjenis daftar angka sama dengan daftar
+buat eqKepalaJenuh berjenis daftar angka sama dengan daftar
+buat eqKepalaTurun berjenis daftar angka sama dengan daftar
+
+catatan Tabel sin kuadran pertama berskala 100000000:
+catatan 259 entri, entri ke i untuk i 0 sampai 258 adalah
+catatan sin sudut i kali 613592 berskala, dibulatkan ke
+catatan angka bulat terdekat, sama persis tabel sintesis.
+catatan Langkah 613592 adalah pi bagi 2 berskala dibagi
+catatan 256 selang, dibulatkan ke bawah. Dua entri
+catatan sesudah selang terakhir dipakai interpolasi
+catatan kuadrat di ujung pi bagi 2. Nilai tabel dibuat
+catatan sekali di luar berkas dari rumus itu; di dalam
+catatan berkas tidak ada deret sin lagi.
+buat eqTabelSinKuadran berjenis daftar angka sama dengan daftar 0, 613588, 1227153, 1840672, 2454122, 3067479, 3680720, 4293823, 4906765, 5519522, 6132070, 6744388, 7356453, 7968240, 8579727, 9190891, 9801709, 10412158, 11022215, 11631857, 12241061, 12849805, 13458064, 14065817, 14673040, 15279711, 15885806, 16491304, 17096180, 17700413, 18303980, 18906857, 19509022, 20110453, 20711127, 21311021, 21910113, 22508380, 23105799, 23702349, 24298006, 24892748, 25486553, 26079399, 26671262, 27262122, 27851955, 28440740, 29028453, 29615074, 30200580, 30784949, 31368158, 31950187, 32531013, 33110614, 33688969, 34266055, 34841851, 35416335, 35989486, 36561282, 37131701, 37700723, 38268325, 38834486, 39399185, 39962401, 40524112, 41084297, 41642936, 42200007, 42755489, 43309361, 43861603, 44412193, 44961112, 45508337, 46053849, 46597628, 47139651, 47679901, 48218355, 48754993, 49289796, 49822743, 50353815, 50882991, 51410251, 51935575, 52458944, 52980338, 53499737, 54017123, 54532474, 55045772, 55556998, 56066132, 56573156, 57078049, 57580793, 58081370, 58579760, 59075944, 59569904, 60061621, 60551078, 61038254, 61523132, 62005694, 62485922, 62963797, 63439301, 63912417, 64383127, 64851413, 65317257, 65780642, 66241550, 66699964, 67155867, 67609242, 68060072, 68508339, 68954026, 69397118, 69837597, 70275446, 70710650, 71143191, 71573054, 72000222, 72424680, 72846410, 73265398, 73681628, 74095084, 74505750, 74913611, 75318651, 75720856, 76120210, 76516698, 76910305, 77301017, 77688818, 78073694, 78455631, 78834614, 79210629, 79583662, 79953698, 80320725, 80684727, 81045691, 81403605, 81758453, 82110223, 82458902, 82804476, 83146933, 83486260, 83822443, 84155470, 84485329, 84812007, 85135492, 85455772, 85772834, 86086667, 86397259, 86704598, 87008672, 87309471, 87606983, 87901196, 88192100, 88479684, 88763936, 89044847, 89322405, 89596600, 89867421, 90134860, 90398905, 90659546, 90916774, 91170579, 91420952, 91667882, 91911362, 92151381, 92387930, 92621001, 92850585, 93076674, 93299258, 93518329, 93733879, 93945901, 94154385, 94359325, 94560712, 94758539, 94952798, 95143482, 95330584, 95514098, 95694015, 95870329, 96043034, 96212122, 96377589, 96539427, 96697630, 96852193, 97003109, 97150373, 97293979, 97433923, 97570198, 97702799, 97831723, 97956962, 98078514, 98196374, 98310536, 98420997, 98527752, 98630798, 98730130, 98825746, 98917640, 99005811, 99090254, 99170966, 99247944, 99321186, 99390689, 99456449, 99518465, 99576734, 99631255, 99682024, 99729040, 99772301, 99811807, 99847554, 99879542, 99907769, 99932236, 99952939, 99969880, 99983057, 99992469, 99998117, 100000000, 99998118, 99992471
+
+catatan Kali dua nilai berskala, hasil kembali berskala.
+fungsi kaliBerskala a berjenis angka b berjenis angka menghasilkan angka
+    kembali (a kali b) bagi skala
+selesai fungsi
+
+catatan Deret tan sudut kecil: x tambah x pangkat 3 bagi 3
+catatan tambah 2 x pangkat 5 bagi 15 tambah 17 x pangkat 7
+catatan bagi 315 tambah 62 x pangkat 9 bagi 2835. Hanya
+catatan untuk sudut kecil sesudah dibagi empat, di situ
+catatan suku berikutnya sudah di bawah ketelitian skala.
+fungsi tanKecil x berjenis angka menghasilkan angka
+    buat x2 sama dengan kaliBerskala x x
+    buat x3 sama dengan kaliBerskala x2 x
+    buat x5 sama dengan kaliBerskala (kaliBerskala x3 x) x
+    buat x7 sama dengan kaliBerskala (kaliBerskala x5 x) x
+    buat x9 sama dengan kaliBerskala (kaliBerskala x7 x) x
+    buat hasil sama dengan x
+    ubah hasil sama dengan hasil tambah kaliBerskala x3 33333333
+    ubah hasil sama dengan hasil tambah kaliBerskala x5 13333333
+    ubah hasil sama dengan hasil tambah kaliBerskala x7 5396825
+    ubah hasil sama dengan hasil tambah kaliBerskala x9 2186949
+    kembali hasil
+selesai fungsi
+
+catatan tan sudut berskala lewat sudut dibagi empat lalu
+catatan rumus sudut ganda tan 2t sama dengan 2t bagi
+catatan 1 kurang t kuadrat, dua kali. Sah untuk frekuensi
+catatan pita di bawah seperempat laju contoh, semua pita
+catatan 31 Hz sampai 16 kHz pada laju 48000 ke atas
+catatan memenuhi itu.
+fungsi tanBerskala x berjenis angka menghasilkan angka
+    buat t sama dengan tanKecil (x bagi 4)
+    buat i sama dengan 1
+    ulangi selama i kurang dari 3
+        ubah t sama dengan ((2 kali t) kali skala) bagi (skala kurang kaliBerskala t t)
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali t
+selesai fungsi
+
+catatan Koefisien g saringan variabel keadaan untuk satu
+catatan frekuensi: g sama dengan tan pi kali frekuensi
+catatan bagi laju, persis rumus equalizer_suara.py.
+fungsi gSaringan frekuensi berjenis angka laju berjenis angka menghasilkan angka
+    kembali tanBerskala ((piBerskala kali frekuensi) bagi laju)
+selesai fungsi
+
+catatan Deret exp untuk y berskala dari 0 sampai 6:
+catatan jumlah y pangkat n bagi n faktorial, suku
+catatan berulang. Di luar rentang itu tidak dipakai di
+catatan berkas ini.
+fungsi expBerskala y berjenis angka menghasilkan angka
+    buat jumlah sama dengan skala
+    buat suku sama dengan skala
+    buat n sama dengan 1
+    ulangi selama n kurang dari 25 dan mutlak suku lebih dari 1
+        ubah suku sama dengan (kaliBerskala suku y) bagi n
+        ubah jumlah sama dengan jumlah tambah suku
+        ubah n sama dengan n tambah 1
+    selesai ulangi
+    kembali jumlah
+selesai fungsi
+
+catatan tanh berskala lewat deret exp. Masukan dijepit
+catatan pada 3 karena tanh 3 sudah 0,995 dan exp 6
+catatan adalah batas aman deret di atas.
+fungsi tanhBerskala z berjenis angka menghasilkan angka
+    buat tanda sama dengan 1
+    buat m sama dengan z
+    jika m kurang dari 0
+        ubah tanda sama dengan 0 kurang 1
+        ubah m sama dengan 0 kurang m
+    selesai jika
+    jika m lebih dari 3 kali skala
+        ubah m sama dengan 3 kali skala
+    selesai jika
+    buat e sama dengan expBerskala (2 kali m)
+    buat hasil sama dengan skala kurang ((2 kali skala kali skala) bagi (e tambah skala))
+    kembali tanda kali hasil
+selesai fungsi
+
+catatan Sin sudut kuadran pertama 0 sampai pi bagi 2
+catatan berskala dari eqTabelSinKuadran. Indeks selang
+catatan adalah sudut bagi langkah 613592, sisa di dalam
+catatan selang menjadi pecahan t berskala, lalu
+catatan interpolasi kuadrat tiga titik berurutan:
+catatan y0 tambah t kali (d1 tambah ((t kurang 1) bagi 2)
+catatan kali d2), dengan d1 selisih pertama dan d2
+catatan selisih kedua tabel. Hanya dua kaliBerskala,
+catatan menggantikan delapan kaliBerskala deret Taylor
+catatan lama; galatnya terukur di CATATAN-SUARA8-C.md.
+fungsi sinKuadranTabel a berjenis angka menghasilkan angka
+    buat sudut sama dengan a
+    jika sudut kurang dari 0
+        ubah sudut sama dengan 0
+    selesai jika
+    jika sudut lebih dari 157079633
+        ubah sudut sama dengan 157079633
+    selesai jika
+    buat indeks sama dengan sudut bagi 613592
+    buat sisa sama dengan sudut kurang (indeks kali 613592)
+    buat t sama dengan (sisa kali skala) bagi 613592
+    buat y0 sama dengan ambil eqTabelSinKuadran (indeks tambah 1)
+    buat y1 sama dengan ambil eqTabelSinKuadran (indeks tambah 2)
+    buat y2 sama dengan ambil eqTabelSinKuadran (indeks tambah 3)
+    buat d1 sama dengan y1 kurang y0
+    buat d2 sama dengan y2 kurang (2 kali y1) tambah y0
+    kembali y0 tambah kaliBerskala t (d1 tambah kaliBerskala ((t kurang skala) bagi 2) d2)
+selesai fungsi
+
+catatan Sin sudut berskala lewat lipatan sudut lalu tabel
+catatan kuadran. Sudut dilipat ke rentang 0 sampai pi
+catatan bagi 2 memakai tanda dan simetri sin pi kurang
+catatan u sama dengan sin u, persis lipatan lama, lalu
+catatan dibaca dari tabel. Dipakai sinc FIR dengan sudut
+catatan sampai sekitar 46 radian; reduksi modulo dua pi
+catatan berskala menyisakan galat jauh di bawah skala.
+catatan Hanya dipanggil hitungFirLaju saat penyiapan,
+catatan 64 kali untuk 65 tap, tidak per sampel.
+fungsi sinBerskala x berjenis angka menghasilkan angka
+    buat tanda sama dengan 1
+    buat m sama dengan x
+    jika m kurang dari 0
+        ubah tanda sama dengan 0 kurang 1
+        ubah m sama dengan 0 kurang m
+    selesai jika
+    ubah m sama dengan sisaBagi m (2 kali piBerskala)
+    jika m lebih dari piBerskala
+        ubah m sama dengan m kurang piBerskala
+        ubah tanda sama dengan 0 kurang tanda
+    selesai jika
+    jika m lebih dari piBerskala bagi 2
+        ubah m sama dengan piBerskala kurang m
+    selesai jika
+    kembali tanda kali sinKuadranTabel m
+selesai fungsi
+
+catatan Akar kuadrat nilai berskala 0 sampai 1, hasil
+catatan berskala, lewat iterasi Newton bilangan bulat:
+catatan tebakan baru sama dengan tebakan tambah target
+catatan bagi tebakan, lalu bagi 2, target sama dengan
+catatan nilai kali skala. Berhenti saat tebakan tidak
+catatan lagi mengecil. Dipakai jendela Kaiser.
+fungsi akarBerskala v berjenis angka menghasilkan angka
+    jika v kurang dari 1
+        kembali 0
+    selesai jika
+    buat target sama dengan v kali skala
+    buat y sama dengan skala
+    buat lanjut sama dengan 1
+    buat i sama dengan 0
+    ulangi selama lanjut sama dengan 1 dan i kurang dari 40
+        buat baru sama dengan (y tambah (target bagi y)) bagi 2
+        jika baru kurang dari y
+            ubah y sama dengan baru
+        kalau tidak
+            ubah lanjut sama dengan 0
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali y
+selesai fungsi
+
+catatan Bessel I0 berskala lewat deretnya: jumlah suku
+catatan x bagi 2 pangkat 2k bagi k faktorial kuadrat,
+catatan suku berulang dikali x bagi 2 kuadrat bagi k
+catatan kuadrat. Pembagian k dilakukan sebelum kali
+catatan berskala supaya hasil antara tetap jauh di
+catatan bawah batas angka bulat 64 bit walau I0 8,6
+catatan sekitar 750. Dipakai jendela Kaiser.
+fungsi besselI0Berskala x berjenis angka menghasilkan angka
+    buat faktor sama dengan kaliBerskala (x bagi 2) (x bagi 2)
+    buat jumlah sama dengan skala
+    buat suku sama dengan skala
+    buat k sama dengan 1
+    ulangi selama k kurang dari 40 dan suku lebih dari 10
+        ubah suku sama dengan kaliBerskala (suku bagi k) (faktor bagi k)
+        ubah jumlah sama dengan jumlah tambah suku
+        ubah k sama dengan k tambah 1
+    selesai ulangi
+    kembali jumlah
+selesai fungsi
+
+catatan Koefisien FIR lolos rendah sinc Kaiser untuk naik
+catatan turun laju dua kali per tingkat, persis rumus
+catatan equalizer_suara.py: 65 tap, beta 8,6, potong
+catatan 21800 Hz atau 0,455 kali laju asal mana yang
+catatan lebih kecil, pada laju ganda tingkat pertama.
+catatan Tingkat kedua memakai tap yang sama persis
+catatan karena potongnya ikut berlipat, 43600 Hz pada
+catatan laju empat kali, jadi nisbah potong terhadap
+catatan laju tingkatnya sama. Tiap tap sama
+catatan dengan 2 fc kali sinc 2 pi fc m kali jendela
+catatan Kaiser I0 beta akar 1 kurang m bagi 32 kuadrat
+catatan bagi I0 beta, lalu semua tap dinormalisasi
+catatan jumlahnya satu. Nisbah Bessel dibagi 10000
+catatan dulu supaya kali skala tidak melampaui 64 bit.
+fungsi hitungFirLaju
+    buat batas sama dengan (455 kali lajuContoh) bagi 1000
+    buat potong sama dengan eqPotongFirHz
+    jika batas kurang dari potong
+        ubah potong sama dengan batas
+    selesai jika
+    buat fc sama dengan (potong kali skala) bagi (2 kali lajuContoh)
+    buat tengah sama dengan (eqJumlahTapFir kurang 1) bagi 2
+    buat i0Beta sama dengan besselI0Berskala eqBetaKaiserBerskala
+    buat n sama dengan 1
+    ulangi selama n kurang dari eqJumlahTapFir tambah 1
+        jika panjang eqFirLaju kurang dari n
+            tambahKe eqFirLaju 0
+        selesai jika
+        buat m sama dengan (n kurang tengah) kurang 1
+        buat sinc sama dengan skala
+        jika mutlak m lebih dari 0
+            buat arg sama dengan (kaliBerskala (2 kali piBerskala) fc) kali m
+            ubah sinc sama dengan ((sinBerskala arg) kali skala) bagi arg
+        selesai jika
+        buat r sama dengan (m kali skala) bagi tengah
+        buat dalam sama dengan skala kurang kaliBerskala r r
+        buat jendela sama dengan (((besselI0Berskala (kaliBerskala eqBetaKaiserBerskala (akarBerskala dalam))) bagi 10000) kali skala) bagi (i0Beta bagi 10000)
+        buat h sama dengan kaliBerskala (kaliBerskala (2 kali fc) sinc) jendela
+        ubahIsi eqFirLaju n h
+        ubah n sama dengan n tambah 1
+    selesai ulangi
+    buat jumlah sama dengan 0
+    ubah n sama dengan 1
+    ulangi selama n kurang dari eqJumlahTapFir tambah 1
+        ubah jumlah sama dengan jumlah tambah ambil eqFirLaju n
+        ubah n sama dengan n tambah 1
+    selesai ulangi
+    ubah n sama dengan 1
+    ulangi selama n kurang dari eqJumlahTapFir tambah 1
+        ubahIsi eqFirLaju n (((ambil eqFirLaju n) kali skala) bagi jumlah)
+        ubah n sama dengan n tambah 1
+    selesai ulangi
+selesai fungsi
+
+catatan Tabel pengali 10 pangkat dB bagi 20 untuk dB
+catatan bulat 0 sampai 24, berskala. Indeks daftar mulai
+catatan 1, jadi dB bulat n dibaca pada indeks n tambah 1.
+fungsi isiTabelDb
+    jika panjang eqTabelDb sama dengan 0
+        tambahKe eqTabelDb 100000000
+        tambahKe eqTabelDb 112201845
+        tambahKe eqTabelDb 125892541
+        tambahKe eqTabelDb 141253754
+        tambahKe eqTabelDb 158489319
+        tambahKe eqTabelDb 177827941
+        tambahKe eqTabelDb 199526231
+        tambahKe eqTabelDb 223872114
+        tambahKe eqTabelDb 251188643
+        tambahKe eqTabelDb 281838293
+        tambahKe eqTabelDb 316227766
+        tambahKe eqTabelDb 354813389
+        tambahKe eqTabelDb 398107171
+        tambahKe eqTabelDb 446683592
+        tambahKe eqTabelDb 501187234
+        tambahKe eqTabelDb 562341325
+        tambahKe eqTabelDb 630957344
+        tambahKe eqTabelDb 707945784
+        tambahKe eqTabelDb 794328235
+        tambahKe eqTabelDb 891250938
+        tambahKe eqTabelDb 1000000000
+        tambahKe eqTabelDb 1122018454
+        tambahKe eqTabelDb 1258925412
+        tambahKe eqTabelDb 1412537545
+        tambahKe eqTabelDb 1584893192
+    selesai jika
+selesai fungsi
+
+catatan dB persepuluh ke pengali linear berskala, dijepit
+catatan minus 24,0 sampai 24,0 dB. Bagian bulat dari
+catatan tabel, sisa persepuluh dari deret exp dengan
+catatan langkah ln 10 bagi 200 per 0,1 dB berskala
+catatan 1151293. Negatif adalah kebalikannya.
+fungsi dbKeLinear dbPersepuluh berjenis angka menghasilkan angka
+    buat db sama dengan dbPersepuluh
+    jika db lebih dari 240
+        ubah db sama dengan 240
+    selesai jika
+    jika db kurang dari 0 kurang 240
+        ubah db sama dengan 0 kurang 240
+    selesai jika
+    buat negatif sama dengan 0
+    buat m sama dengan db
+    jika m kurang dari 0
+        ubah negatif sama dengan 1
+        ubah m sama dengan 0 kurang m
+    selesai jika
+    buat bulat sama dengan m bagi 10
+    buat sisa sama dengan sisaBagi m 10
+    buat hasil sama dengan kaliBerskala (ambil eqTabelDb (bulat tambah 1)) (expBerskala (sisa kali 1151293))
+    jika negatif sama dengan 1
+        ubah hasil sama dengan (skala kali skala) bagi hasil
+    selesai jika
+    kembali hasil
+selesai fungsi
+
+catatan Pita karakter 31 Hz sampai 16 kHz termasuk 44 Hz
+catatan dan Q tiap pita perseratus. Q menurun di
+catatan frekuensi tinggi supaya pita atas lebar dan
+catatan lembut; Q 44 Hz 5,00 supaya karakternya panjang
+catatan bergetar, tidak melebar jadi kasar.
+catatan TAMBALAN uji terukur 2026-12-20: Q tiga
+catatan pita atas 6300 10000 16000 dinaikkan dari
+catatan 170 160 145 menjadi 210 210 200 karena
+catatan karakter tambah 6 dB terukur mengangkat
+catatan tetangganya sampai tambah 2,88 dB, paling
+catatan tidak mandiri. Q 2,0 sampai 2,1 tetap
+catatan lebar, dering puluhan mikrodetik.
+fungsi isiDaftarPita
+    jika panjang eqPitaHz sama dengan 0
+        tambahKe eqPitaHz 31
+        tambahKe eqPitaHz 44
+        tambahKe eqPitaHz 60
+        tambahKe eqPitaHz 100
+        tambahKe eqPitaHz 160
+        tambahKe eqPitaHz 250
+        tambahKe eqPitaHz 400
+        tambahKe eqPitaHz 630
+        tambahKe eqPitaHz 1000
+        tambahKe eqPitaHz 1600
+        tambahKe eqPitaHz 2500
+        tambahKe eqPitaHz 4000
+        tambahKe eqPitaHz 6300
+        tambahKe eqPitaHz 10000
+        tambahKe eqPitaHz 16000
+        tambahKe eqQPitaPerseratus 320
+        tambahKe eqQPitaPerseratus 500
+        tambahKe eqQPitaPerseratus 360
+        tambahKe eqQPitaPerseratus 280
+        tambahKe eqQPitaPerseratus 230
+        tambahKe eqQPitaPerseratus 220
+        tambahKe eqQPitaPerseratus 210
+        tambahKe eqQPitaPerseratus 200
+        tambahKe eqQPitaPerseratus 200
+        tambahKe eqQPitaPerseratus 190
+        tambahKe eqQPitaPerseratus 185
+        tambahKe eqQPitaPerseratus 180
+        tambahKe eqQPitaPerseratus 210
+        tambahKe eqQPitaPerseratus 210
+        tambahKe eqQPitaPerseratus 200
+    selesai jika
+selesai fungsi
+
+catatan Nolkan semua keadaan saringan pita, crossover, dan
+catatan riwayat naik turun laju kedua saluran. Tiap
+catatan riwayat satu daftar berisi segmen kiri lalu
+catatan segmen kanan dan dipakai sebagai cincin
+catatan riwayat: kepala tiap saluran menunjuk sampel
+catatan terbaru di segmennya, sampel lebih lama dibaca
+catatan mundur melingkar dari kepala, dan sampel baru
+catatan ditulis pada kepala berikutnya tanpa menggeser
+catatan isi lama sama sekali. Ukuran cincin per
+catatan saluran: masuk 33 pada laju asal, tahap 34 pada
+catatan laju ganda, jenuh 68 pada laju empat kali
+catatan sesudah saturasi, turun 66 pada laju ganda
+catatan sesudah turun tingkat pertama. Kepala awal
+catatan sama dengan ukuran cincinnya, jadi sampel
+catatan pertama masuk pada posisi pertama segmen dan
+catatan bacaan yang lebih lama melingkar ke isi nol
+catatan di ujung segmen. Semua riwayat menetap antar
+catatan sampel dan antar blok.
+fungsi nolkanKeadaan
+    buat i sama dengan 1
+    ulangi selama i kurang dari 16
+        ubahIsi eqS1PitaKiri i 0
+        ubahIsi eqS2PitaKiri i 0
+        ubahIsi eqS1PitaKanan i 0
+        ubahIsi eqS2PitaKanan i 0
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    ubah i sama dengan 1
+    ulangi selama i kurang dari 10
+        ubahIsi eqS1SilangKiri i 0
+        ubahIsi eqS2SilangKiri i 0
+        ubahIsi eqS1SilangKanan i 0
+        ubahIsi eqS2SilangKanan i 0
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    ubah i sama dengan 1
+    ulangi selama i kurang dari 67
+        ubahIsi eqRiwayatMasuk i 0
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    ubah i sama dengan 1
+    ulangi selama i kurang dari 69
+        ubahIsi eqRiwayatTahap i 0
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    ubah i sama dengan 1
+    ulangi selama i kurang dari 137
+        ubahIsi eqRiwayatJenuh i 0
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    ubah i sama dengan 1
+    ulangi selama i kurang dari 133
+        ubahIsi eqRiwayatTurun i 0
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    ubahIsi eqKepalaMasuk 1 33
+    ubahIsi eqKepalaMasuk 2 33
+    ubahIsi eqKepalaTahap 1 34
+    ubahIsi eqKepalaTahap 2 34
+    ubahIsi eqKepalaJenuh 1 68
+    ubahIsi eqKepalaJenuh 2 68
+    ubahIsi eqKepalaTurun 1 66
+    ubahIsi eqKepalaTurun 2 66
+selesai fungsi
+
+catatan Siapkan daftar, koefisien tiap pita, koefisien
+catatan crossover, dan keadaan nol pada laju contoh.
+catatan Koefisien k pita sama dengan 1 bagi Q, ditulis
+catatan 100 kali skala bagi Q perseratus. Koefisien ini
+catatan tetap selamanya dan tidak berubah oleh kontrol
+catatan karakter, sesuai syarat Bos tidak ada volume per
+catatan pita.
+fungsi siapkanEqualizer laju berjenis angka
+    ubah lajuContoh sama dengan laju
+    isiDaftarPita
+    isiTabelDb
+    buat i sama dengan 1
+    ulangi selama i kurang dari 16
+        buat g sama dengan gSaringan (ambil eqPitaHz i) lajuContoh
+        buat k sama dengan (100 kali skala) bagi (ambil eqQPitaPerseratus i)
+        jika panjang eqGPita kurang dari i
+            tambahKe eqGPita g
+            tambahKe eqKPita k
+            tambahKe karakterKiri 0
+            tambahKe karakterKanan 0
+            tambahKe eqPengaliKarakterKiri 0
+            tambahKe eqPengaliKarakterKanan 0
+            tambahKe eqS1PitaKiri 0
+            tambahKe eqS2PitaKiri 0
+            tambahKe eqS1PitaKanan 0
+            tambahKe eqS2PitaKanan 0
+        kalau tidak
+            ubahIsi eqGPita i g
+            ubahIsi eqKPita i k
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    ubah i sama dengan 1
+    ulangi selama i kurang dari 10
+        jika panjang eqS1SilangKiri kurang dari i
+            tambahKe eqS1SilangKiri 0
+            tambahKe eqS2SilangKiri 0
+            tambahKe eqS1SilangKanan 0
+            tambahKe eqS2SilangKanan 0
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    ubah eqGSilangRendah sama dengan gSaringan silangRendahHz lajuContoh
+    ubah eqGSilangTinggi sama dengan gSaringan silangTinggiHz lajuContoh
+    ubah i sama dengan 1
+    ulangi selama i kurang dari 67
+        jika panjang eqRiwayatMasuk kurang dari i
+            tambahKe eqRiwayatMasuk 0
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    ubah i sama dengan 1
+    ulangi selama i kurang dari 69
+        jika panjang eqRiwayatTahap kurang dari i
+            tambahKe eqRiwayatTahap 0
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    ubah i sama dengan 1
+    ulangi selama i kurang dari 137
+        jika panjang eqRiwayatJenuh kurang dari i
+            tambahKe eqRiwayatJenuh 0
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    ubah i sama dengan 1
+    ulangi selama i kurang dari 133
+        jika panjang eqRiwayatTurun kurang dari i
+            tambahKe eqRiwayatTurun 0
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    ubah i sama dengan 1
+    ulangi selama i kurang dari 3
+        jika panjang eqKepalaMasuk kurang dari i
+            tambahKe eqKepalaMasuk 0
+            tambahKe eqKepalaTahap 0
+            tambahKe eqKepalaJenuh 0
+            tambahKe eqKepalaTurun 0
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    hitungFirLaju
+    nolkanKeadaan
+    hitungPengali
+selesai fungsi
+
+catatan Pengatur pengaturan. Karakter diatur per pita
+catatan lewat indeks pita 1 sampai 15, bukan volume per
+catatan pita. Volume saluran satu per saluran. Volume
+catatan jalur hanya milik crossover rendah tengah tinggi.
+fungsi aturKarakterKiri indeks berjenis angka dbPersepuluh berjenis angka
+    ubahIsi karakterKiri indeks dbPersepuluh
+selesai fungsi
+fungsi aturKarakterKanan indeks berjenis angka dbPersepuluh berjenis angka
+    ubahIsi karakterKanan indeks dbPersepuluh
+selesai fungsi
+fungsi aturVolumeKiri dbPersepuluh berjenis angka
+    ubah volumeKiriPersepuluhDb sama dengan dbPersepuluh
+selesai fungsi
+fungsi aturVolumeKanan dbPersepuluh berjenis angka
+    ubah volumeKananPersepuluhDb sama dengan dbPersepuluh
+selesai fungsi
+catatan Kontrol per saluran 1 nyala berarti kiri dan kanan
+catatan sendiri-sendiri, 0 mati berarti jadi satu memakai
+catatan pengaturan kiri sebagai bersama.
+fungsi aturKontrolPerSaluran nyala berjenis angka
+    ubah kontrolPerSaluran sama dengan nyala
+selesai fungsi
+fungsi aturVolumeJalurRendah dbPersepuluh berjenis angka
+    ubah volumeJalurRendahPersepuluhDb sama dengan dbPersepuluh
+selesai fungsi
+fungsi aturVolumeJalurTengah dbPersepuluh berjenis angka
+    ubah volumeJalurTengahPersepuluhDb sama dengan dbPersepuluh
+selesai fungsi
+fungsi aturVolumeJalurTinggi dbPersepuluh berjenis angka
+    ubah volumeJalurTinggiPersepuluhDb sama dengan dbPersepuluh
+selesai fungsi
+fungsi aturKehangatan perseratus berjenis angka
+    ubah kehangatanPerseratus sama dengan perseratus
+selesai fungsi
+
+catatan Hitung semua pengali dari pengaturan sekarang.
+catatan Pengali karakter adalah pengali linear kurang 1,
+catatan karena keluar sama dengan masuk tambah jumlah
+catatan pengali karakter kali pita yang diekstrak
+catatan saringan tetap. Saringan tidak disentuh di sini.
+catatan Pengali volume jalur dan volume saluran adalah
+catatan pengali linear utuh.
+fungsi hitungPengali
+    buat i sama dengan 1
+    ulangi selama i kurang dari 16
+        ubahIsi eqPengaliKarakterKiri i ((dbKeLinear (ambil karakterKiri i)) kurang skala)
+        ubahIsi eqPengaliKarakterKanan i ((dbKeLinear (ambil karakterKanan i)) kurang skala)
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    ubah eqPengaliJalurRendah sama dengan dbKeLinear volumeJalurRendahPersepuluhDb
+    ubah eqPengaliJalurTengah sama dengan dbKeLinear volumeJalurTengahPersepuluhDb
+    ubah eqPengaliJalurTinggi sama dengan dbKeLinear volumeJalurTinggiPersepuluhDb
+    ubah eqPengaliVolumeKiri sama dengan dbKeLinear volumeKiriPersepuluhDb
+    ubah eqPengaliVolumeKanan sama dengan dbKeLinear volumeKananPersepuluhDb
+    ubah eqDorongan sama dengan (kehangatanPerseratus kali skala) bagi 100
+    ubah eqTBias sama dengan tanhBerskala (kaliBerskala eqDorongan 10000000)
+    ubah eqPenyebutSaturasi sama dengan kaliBerskala eqDorongan (skala kurang kaliBerskala eqTBias eqTBias)
+selesai fungsi
+
+catatan Saturasi lembut asimetris untuk kehangatan analog
+catatan pada titik kerja tetap, bias 0,10 berskala
+catatan 10000000, dinormalisasi supaya kemiringan di nol
+catatan tetap satu. Kehangatan nol berarti lewat utuh.
+fungsi saturasiLembut x berjenis angka menghasilkan angka
+    jika eqDorongan kurang dari 1
+        kembali x
+    selesai jika
+    buat t sama dengan tanhBerskala (kaliBerskala eqDorongan (x tambah 10000000))
+    kembali ((t kurang eqTBias) kali skala) bagi eqPenyebutSaturasi
+selesai fungsi
+
+catatan Saringan variabel keadaan dua integrator
+catatan trapesium, topologi analog, satu sampel. Keluaran
+catatan pita ternormalisasi puncak tepat satu di
+catatan frekuensi tengah dikembalikan, keluaran rendah
+catatan dan tinggi disimpan di eqHasilRendah dan
+catatan eqHasilTinggi, keadaan baru di eqKeadaan1Baru dan
+catatan eqKeadaan2Baru untuk ditulis pemanggil ke daftar
+catatan keadaannya. Lingkar umpan balik diselesaikan
+catatan pada sampel yang sama seperti prototipe analog
+catatan dan rumus equalizer_suara.py.
+fungsi saringanVariabelKeadaan g berjenis angka k berjenis angka s1 berjenis angka s2 berjenis angka x berjenis angka menghasilkan angka
+    buat penyebut sama dengan skala tambah kaliBerskala g (g tambah k)
+    buat tinggi sama dengan ((x kurang kaliBerskala (k tambah g) s1 kurang s2) kali skala) bagi penyebut
+    buat tengah sama dengan kaliBerskala g tinggi tambah s1
+    buat rendah sama dengan kaliBerskala g tengah tambah s2
+    ubah eqHasilRendah sama dengan rendah
+    ubah eqHasilTinggi sama dengan tinggi
+    ubah eqKeadaan1Baru sama dengan (2 kali tengah) kurang s1
+    ubah eqKeadaan2Baru sama dengan (2 kali rendah) kurang s2
+    kembali kaliBerskala k tengah
+selesai fungsi
+
+catatan Proses satu pita karakter pada satu saluran,
+catatan mengembalikan keluaran pita ternormalisasi.
+catatan Saluran 0 kiri, saluran 1 kanan, keadaan tiap
+catatan saluran terpisah walau pengaturannya bersama.
+fungsi prosesPita saluran berjenis angka indeks berjenis angka x berjenis angka menghasilkan angka
+    buat s1 sama dengan 0
+    buat s2 sama dengan 0
+    jika saluran sama dengan 1
+        ubah s1 sama dengan ambil eqS1PitaKanan indeks
+        ubah s2 sama dengan ambil eqS2PitaKanan indeks
+    kalau tidak
+        ubah s1 sama dengan ambil eqS1PitaKiri indeks
+        ubah s2 sama dengan ambil eqS2PitaKiri indeks
+    selesai jika
+    buat pita sama dengan saringanVariabelKeadaan (ambil eqGPita indeks) (ambil eqKPita indeks) s1 s2 x
+    jika saluran sama dengan 1
+        ubahIsi eqS1PitaKanan indeks eqKeadaan1Baru
+        ubahIsi eqS2PitaKanan indeks eqKeadaan2Baru
+    kalau tidak
+        ubahIsi eqS1PitaKiri indeks eqKeadaan1Baru
+        ubahIsi eqS2PitaKiri indeks eqKeadaan2Baru
+    selesai jika
+    kembali pita
+selesai fungsi
+
+catatan Proses satu tahap crossover pada satu saluran,
+catatan mengembalikan keluaran rendah dan menyimpan
+catatan keluaran tinggi di eqHasilTinggi. Nomor tahap 1
+catatan sampai 3 silang rendah, 4 sampai 6 silang tinggi,
+catatan 7 sampai 9 kompensasi semua lolos jalur rendah
+catatan pada silang tinggi. Tiap silang adalah dua
+catatan Butterworth orde dua berurutan Linkwitz-Riley 4,
+catatan tiap jalur minus 6 dB tepat di frekuensi silang
+catatan dan sefase, k sama dengan akar 2.
+fungsi prosesSilang saluran berjenis angka nomor berjenis angka x berjenis angka menghasilkan angka
+    buat g sama dengan eqGSilangTinggi
+    jika nomor kurang dari 4
+        ubah g sama dengan eqGSilangRendah
+    selesai jika
+    buat s1 sama dengan 0
+    buat s2 sama dengan 0
+    jika saluran sama dengan 1
+        ubah s1 sama dengan ambil eqS1SilangKanan nomor
+        ubah s2 sama dengan ambil eqS2SilangKanan nomor
+    kalau tidak
+        ubah s1 sama dengan ambil eqS1SilangKiri nomor
+        ubah s2 sama dengan ambil eqS2SilangKiri nomor
+    selesai jika
+    buat pita sama dengan saringanVariabelKeadaan g eqKSilang s1 s2 x
+    buat rendah sama dengan eqHasilRendah
+    buat tinggi sama dengan eqHasilTinggi
+    jika saluran sama dengan 1
+        ubahIsi eqS1SilangKanan nomor eqKeadaan1Baru
+        ubahIsi eqS2SilangKanan nomor eqKeadaan2Baru
+    kalau tidak
+        ubahIsi eqS1SilangKiri nomor eqKeadaan1Baru
+        ubahIsi eqS2SilangKiri nomor eqKeadaan2Baru
+    selesai jika
+    ubah eqHasilTinggi sama dengan tinggi
+    kembali rendah
+selesai fungsi
+
+catatan Naik laju empat kali dua tingkat, saturasi lembut
+catatan pada laju empat kali, turun laju empat kali dua
+catatan tingkat, polifase langsung tanpa menyisipkan nol
+catatan sungguhan. Tingkat pertama: sampel genap laju
+catatan ganda adalah 2 kali jumlah tap genap FIR kali
+catatan riwayat masuk, sampel ganjil 2 kali jumlah tap
+catatan ganjil, faktor 2 mengganti energi nol sisipan
+catatan seperti Python. Kedua sampel laju ganda masuk
+catatan cincin tahap berurutan genap lalu ganjil,
+catatan karena ganjil datang sesudahnya dan menjadi
+catatan kepala terbaru. Tingkat kedua
+catatan membaca riwayat tahap yang sama: dua sampel laju
+catatan empat kali pertama dari riwayat mulai sampel
+catatan genap, dua berikutnya mulai sampel ganjil, tiap
+catatan sampel 2 kali jumlah tap genap atau ganjil.
+catatan Keempat sampel disaturasi pada laju empat kali
+catatan lalu masuk cincin jenuh berurutan pertama sampai
+catatan keempat, keempat menjadi kepala terbaru. Turun
+catatan tingkat pertama menyaring riwayat jenuh dengan
+catatan FIR yang sama dan mengambil dua sampel laju
+catatan ganda, genap dan ganjil; harmonik saturasi di
+catatan atas potong tingkat ini dibuang sebelum
+catatan desimasi. Keduanya masuk cincin turun berurutan
+catatan genap lalu ganjil, lalu turun tingkat kedua
+catatan menyaringnya dan
+catatan mengambil sampel genap laju asal; harmonik di
+catatan atas potong FIR asal dibuang sebelum desimasi,
+catatan jadi tidak melipat menjadi alias. Latensi 48
+catatan sampel laju asal. Kehangatan nol berarti tahap
+catatan ini lewat utuh selain tunda itu. Semua riwayat
+catatan per saluran menetap antar sampel dan antar blok.
+catatan Cincin riwayat menggantikan geser riwayat lama:
+catatan kepala tiap cincin maju satu posisi melingkar
+catatan untuk tiap sampel baru dan hanya posisi kepala
+catatan itu yang ditulis, jadi tidak ada lagi 192 salin
+catatan geser per sampel per saluran, tinggal 9 tulis
+catatan sampel baru dan 9 maju kepala. Jumlah FIR
+catatan membaca mundur melingkar dari kepala atau dari
+catatan umur awalnya, misalnya umur 1 untuk sampel
+catatan kedua terbaru, dengan urutan tap dan urutan
+catatan suku yang sama persis seperti geser lama, jadi
+catatan tiap suku kaliBerskala dan jumlah titik
+catatan tetapnya sama persis, bukan hanya dekat.
+fungsi naikTurunSaturasi saluran berjenis angka x berjenis angka menghasilkan angka
+    buat dasarMasuk sama dengan saluran kali 33
+    buat kepalaMasuk sama dengan ambil eqKepalaMasuk (saluran tambah 1)
+    ubah kepalaMasuk sama dengan kepalaMasuk tambah 1
+    jika kepalaMasuk lebih dari 33
+        ubah kepalaMasuk sama dengan 1
+    selesai jika
+    ubahIsi eqKepalaMasuk (saluran tambah 1) kepalaMasuk
+    ubahIsi eqRiwayatMasuk (dasarMasuk tambah kepalaMasuk) x
+    buat posMasuk sama dengan dasarMasuk tambah kepalaMasuk
+    buat naik1Genap sama dengan 0
+    buat k sama dengan 0
+    ulangi selama k kurang dari 33
+        ubah naik1Genap sama dengan naik1Genap tambah kaliBerskala (ambil eqFirLaju ((2 kali k) tambah 1)) (ambil eqRiwayatMasuk posMasuk)
+        ubah posMasuk sama dengan posMasuk kurang 1
+        jika posMasuk kurang dari dasarMasuk tambah 1
+            ubah posMasuk sama dengan posMasuk tambah 33
+        selesai jika
+        ubah k sama dengan k tambah 1
+    selesai ulangi
+    ubah naik1Genap sama dengan 2 kali naik1Genap
+    ubah posMasuk sama dengan dasarMasuk tambah kepalaMasuk
+    buat naik1Ganjil sama dengan 0
+    ubah k sama dengan 0
+    ulangi selama k kurang dari 32
+        ubah naik1Ganjil sama dengan naik1Ganjil tambah kaliBerskala (ambil eqFirLaju ((2 kali k) tambah 2)) (ambil eqRiwayatMasuk posMasuk)
+        ubah posMasuk sama dengan posMasuk kurang 1
+        jika posMasuk kurang dari dasarMasuk tambah 1
+            ubah posMasuk sama dengan posMasuk tambah 33
+        selesai jika
+        ubah k sama dengan k tambah 1
+    selesai ulangi
+    ubah naik1Ganjil sama dengan 2 kali naik1Ganjil
+    buat dasarTahap sama dengan saluran kali 34
+    buat kepalaTahap sama dengan ambil eqKepalaTahap (saluran tambah 1)
+    ubah kepalaTahap sama dengan kepalaTahap tambah 1
+    jika kepalaTahap lebih dari 34
+        ubah kepalaTahap sama dengan 1
+    selesai jika
+    ubahIsi eqRiwayatTahap (dasarTahap tambah kepalaTahap) naik1Genap
+    ubah kepalaTahap sama dengan kepalaTahap tambah 1
+    jika kepalaTahap lebih dari 34
+        ubah kepalaTahap sama dengan 1
+    selesai jika
+    ubahIsi eqRiwayatTahap (dasarTahap tambah kepalaTahap) naik1Ganjil
+    ubahIsi eqKepalaTahap (saluran tambah 1) kepalaTahap
+    buat posTahap sama dengan (dasarTahap tambah kepalaTahap) kurang 1
+    jika posTahap kurang dari dasarTahap tambah 1
+        ubah posTahap sama dengan posTahap tambah 34
+    selesai jika
+    buat naik2Pertama sama dengan 0
+    ubah k sama dengan 0
+    ulangi selama k kurang dari 33
+        ubah naik2Pertama sama dengan naik2Pertama tambah kaliBerskala (ambil eqFirLaju ((2 kali k) tambah 1)) (ambil eqRiwayatTahap posTahap)
+        ubah posTahap sama dengan posTahap kurang 1
+        jika posTahap kurang dari dasarTahap tambah 1
+            ubah posTahap sama dengan posTahap tambah 34
+        selesai jika
+        ubah k sama dengan k tambah 1
+    selesai ulangi
+    ubah posTahap sama dengan (dasarTahap tambah kepalaTahap) kurang 1
+    jika posTahap kurang dari dasarTahap tambah 1
+        ubah posTahap sama dengan posTahap tambah 34
+    selesai jika
+    buat naik2Kedua sama dengan 0
+    ubah k sama dengan 0
+    ulangi selama k kurang dari 32
+        ubah naik2Kedua sama dengan naik2Kedua tambah kaliBerskala (ambil eqFirLaju ((2 kali k) tambah 2)) (ambil eqRiwayatTahap posTahap)
+        ubah posTahap sama dengan posTahap kurang 1
+        jika posTahap kurang dari dasarTahap tambah 1
+            ubah posTahap sama dengan posTahap tambah 34
+        selesai jika
+        ubah k sama dengan k tambah 1
+    selesai ulangi
+    ubah posTahap sama dengan dasarTahap tambah kepalaTahap
+    buat naik2Ketiga sama dengan 0
+    ubah k sama dengan 0
+    ulangi selama k kurang dari 33
+        ubah naik2Ketiga sama dengan naik2Ketiga tambah kaliBerskala (ambil eqFirLaju ((2 kali k) tambah 1)) (ambil eqRiwayatTahap posTahap)
+        ubah posTahap sama dengan posTahap kurang 1
+        jika posTahap kurang dari dasarTahap tambah 1
+            ubah posTahap sama dengan posTahap tambah 34
+        selesai jika
+        ubah k sama dengan k tambah 1
+    selesai ulangi
+    ubah posTahap sama dengan dasarTahap tambah kepalaTahap
+    buat naik2Keempat sama dengan 0
+    ubah k sama dengan 0
+    ulangi selama k kurang dari 32
+        ubah naik2Keempat sama dengan naik2Keempat tambah kaliBerskala (ambil eqFirLaju ((2 kali k) tambah 2)) (ambil eqRiwayatTahap posTahap)
+        ubah posTahap sama dengan posTahap kurang 1
+        jika posTahap kurang dari dasarTahap tambah 1
+            ubah posTahap sama dengan posTahap tambah 34
+        selesai jika
+        ubah k sama dengan k tambah 1
+    selesai ulangi
+    buat jenuhPertama sama dengan saturasiLembut (2 kali naik2Pertama)
+    buat jenuhKedua sama dengan saturasiLembut (2 kali naik2Kedua)
+    buat jenuhKetiga sama dengan saturasiLembut (2 kali naik2Ketiga)
+    buat jenuhKeempat sama dengan saturasiLembut (2 kali naik2Keempat)
+    buat dasarJenuh sama dengan saluran kali 68
+    buat kepalaJenuh sama dengan ambil eqKepalaJenuh (saluran tambah 1)
+    ubah kepalaJenuh sama dengan kepalaJenuh tambah 1
+    jika kepalaJenuh lebih dari 68
+        ubah kepalaJenuh sama dengan 1
+    selesai jika
+    ubahIsi eqRiwayatJenuh (dasarJenuh tambah kepalaJenuh) jenuhPertama
+    ubah kepalaJenuh sama dengan kepalaJenuh tambah 1
+    jika kepalaJenuh lebih dari 68
+        ubah kepalaJenuh sama dengan 1
+    selesai jika
+    ubahIsi eqRiwayatJenuh (dasarJenuh tambah kepalaJenuh) jenuhKedua
+    ubah kepalaJenuh sama dengan kepalaJenuh tambah 1
+    jika kepalaJenuh lebih dari 68
+        ubah kepalaJenuh sama dengan 1
+    selesai jika
+    ubahIsi eqRiwayatJenuh (dasarJenuh tambah kepalaJenuh) jenuhKetiga
+    ubah kepalaJenuh sama dengan kepalaJenuh tambah 1
+    jika kepalaJenuh lebih dari 68
+        ubah kepalaJenuh sama dengan 1
+    selesai jika
+    ubahIsi eqRiwayatJenuh (dasarJenuh tambah kepalaJenuh) jenuhKeempat
+    ubahIsi eqKepalaJenuh (saluran tambah 1) kepalaJenuh
+    buat posJenuh sama dengan (dasarJenuh tambah kepalaJenuh) kurang 3
+    jika posJenuh kurang dari dasarJenuh tambah 1
+        ubah posJenuh sama dengan posJenuh tambah 68
+    selesai jika
+    buat turun1Genap sama dengan 0
+    ubah k sama dengan 0
+    ulangi selama k kurang dari 65
+        ubah turun1Genap sama dengan turun1Genap tambah kaliBerskala (ambil eqFirLaju (k tambah 1)) (ambil eqRiwayatJenuh posJenuh)
+        ubah posJenuh sama dengan posJenuh kurang 1
+        jika posJenuh kurang dari dasarJenuh tambah 1
+            ubah posJenuh sama dengan posJenuh tambah 68
+        selesai jika
+        ubah k sama dengan k tambah 1
+    selesai ulangi
+    ubah posJenuh sama dengan (dasarJenuh tambah kepalaJenuh) kurang 1
+    jika posJenuh kurang dari dasarJenuh tambah 1
+        ubah posJenuh sama dengan posJenuh tambah 68
+    selesai jika
+    buat turun1Ganjil sama dengan 0
+    ubah k sama dengan 0
+    ulangi selama k kurang dari 65
+        ubah turun1Ganjil sama dengan turun1Ganjil tambah kaliBerskala (ambil eqFirLaju (k tambah 1)) (ambil eqRiwayatJenuh posJenuh)
+        ubah posJenuh sama dengan posJenuh kurang 1
+        jika posJenuh kurang dari dasarJenuh tambah 1
+            ubah posJenuh sama dengan posJenuh tambah 68
+        selesai jika
+        ubah k sama dengan k tambah 1
+    selesai ulangi
+    buat dasarTurun sama dengan saluran kali 66
+    buat kepalaTurun sama dengan ambil eqKepalaTurun (saluran tambah 1)
+    ubah kepalaTurun sama dengan kepalaTurun tambah 1
+    jika kepalaTurun lebih dari 66
+        ubah kepalaTurun sama dengan 1
+    selesai jika
+    ubahIsi eqRiwayatTurun (dasarTurun tambah kepalaTurun) turun1Genap
+    ubah kepalaTurun sama dengan kepalaTurun tambah 1
+    jika kepalaTurun lebih dari 66
+        ubah kepalaTurun sama dengan 1
+    selesai jika
+    ubahIsi eqRiwayatTurun (dasarTurun tambah kepalaTurun) turun1Ganjil
+    ubahIsi eqKepalaTurun (saluran tambah 1) kepalaTurun
+    buat posTurun sama dengan (dasarTurun tambah kepalaTurun) kurang 1
+    jika posTurun kurang dari dasarTurun tambah 1
+        ubah posTurun sama dengan posTurun tambah 66
+    selesai jika
+    buat turun sama dengan 0
+    ubah k sama dengan 0
+    ulangi selama k kurang dari 65
+        ubah turun sama dengan turun tambah kaliBerskala (ambil eqFirLaju (k tambah 1)) (ambil eqRiwayatTurun posTurun)
+        ubah posTurun sama dengan posTurun kurang 1
+        jika posTurun kurang dari dasarTurun tambah 1
+            ubah posTurun sama dengan posTurun tambah 66
+        selesai jika
+        ubah k sama dengan k tambah 1
+    selesai ulangi
+    kembali turun
+selesai fungsi
+
+catatan Pembatas puncak lembut paling akhir, tambalan
+catatan uji terukur 2026-12-20. Sebelumnya tidak ada
+catatan pembatas: masukan keras dengan karakter dan
+catatan jalur dinaikkan terukur memuncak sampai 83,8
+catatan kali skala, jauh di atas 0 dBFS. Ambang 0,85
+catatan berskala 85000000: di bawah ambang lewat utuh
+catatan persis, di atasnya melunak asimtotik menuju
+catatan skala penuh dengan tanhBerskala yang sudah ada,
+catatan kemiringan menyambung di ambang, tidak memotong
+catatan kasar. Dipanggil sesudah volume saluran, jadi
+catatan volume tetap pengali murni pada sinyal normal.
+fungsi pembatasLembut x berjenis angka menghasilkan angka
+    buat tanda sama dengan 1
+    buat a sama dengan x
+    jika a kurang dari 0
+        ubah tanda sama dengan 0 kurang 1
+        ubah a sama dengan 0 kurang a
+    selesai jika
+    jika a kurang dari 85000001
+        kembali x
+    selesai jika
+    buat lebih sama dengan ((a kurang 85000000) kali skala) bagi 15000000
+    kembali tanda kali (85000000 tambah kaliBerskala 15000000 (tanhBerskala lebih))
+selesai fungsi
+
+catatan Proses satu sampel berskala pada satu saluran,
+catatan saluran 0 kiri dan 1 kanan. Alur: naik laju empat
+catatan kali dua tingkat, saturasi lembut pada laju empat
+catatan kali, turun laju empat kali dua tingkat,
+catatan bank pita karakter paralel keluar sama
+catatan dengan masuk tambah jumlah pengali karakter kali
+catatan pita, crossover tiga jalur rendah tengah tinggi
+catatan dengan kompensasi fase jalur rendah, volume
+catatan jalur crossover, lalu volume saluran sebagai
+catatan pengali murni paling akhir. Kontrol per saluran
+catatan nyala berarti kanan memakai karakter dan
+catatan volumenya sendiri; mati berarti kedua saluran
+catatan memakai pengaturan kiri bersama, keadaan saringan
+catatan kanan tetap milik sinyal kanan sendiri.
+fungsi prosesSampel saluran berjenis angka x berjenis angka menghasilkan angka
+    buat pakaiKanan sama dengan 0
+    jika saluran sama dengan 1 dan kontrolPerSaluran sama dengan 1
+        ubah pakaiKanan sama dengan 1
+    selesai jika
+    buat sinyal sama dengan naikTurunSaturasi saluran x
+    buat keluar sama dengan sinyal
+    buat i sama dengan 1
+    ulangi selama i kurang dari 16
+        buat pita sama dengan prosesPita saluran i sinyal
+        buat pengali sama dengan ambil eqPengaliKarakterKiri i
+        jika pakaiKanan sama dengan 1
+            ubah pengali sama dengan ambil eqPengaliKarakterKanan i
+        selesai jika
+        ubah keluar sama dengan keluar tambah kaliBerskala pengali pita
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    buat rendah1 sama dengan prosesSilang saluran 1 keluar
+    buat sisaAwal sama dengan eqHasilTinggi
+    buat rendah sama dengan prosesSilang saluran 2 rendah1
+    buat sisa sama dengan prosesSilang saluran 3 sisaAwal
+    ubah sisa sama dengan eqHasilTinggi
+    buat tengah1 sama dengan prosesSilang saluran 4 sisa
+    buat tinggiAwal sama dengan eqHasilTinggi
+    buat tengah sama dengan prosesSilang saluran 5 tengah1
+    buat tinggi sama dengan prosesSilang saluran 6 tinggiAwal
+    ubah tinggi sama dengan eqHasilTinggi
+    buat kompRendah1 sama dengan prosesSilang saluran 7 rendah
+    buat kompTinggiAwal sama dengan eqHasilTinggi
+    buat kompRendah sama dengan prosesSilang saluran 8 kompRendah1
+    buat kompTinggi sama dengan prosesSilang saluran 9 kompTinggiAwal
+    ubah kompTinggi sama dengan eqHasilTinggi
+    ubah rendah sama dengan kompRendah tambah kompTinggi
+    buat campur sama dengan kaliBerskala eqPengaliJalurRendah rendah
+    ubah campur sama dengan campur tambah kaliBerskala eqPengaliJalurTengah tengah
+    ubah campur sama dengan campur tambah kaliBerskala eqPengaliJalurTinggi tinggi
+    buat pengaliVolume sama dengan eqPengaliVolumeKiri
+    jika pakaiKanan sama dengan 1
+        ubah pengaliVolume sama dengan eqPengaliVolumeKanan
+    selesai jika
+    catatan Pembatas puncak sesudah volume saluran.
+    kembali pembatasLembut (kaliBerskala pengaliVolume campur)
+selesai fungsi
+
+catatan Ringkasan koefisien terhitung untuk bukti uji,
+catatan bukan layar dan bukan aplikasi.
+fungsi ringkasanKoefisien menghasilkan teks
+    kembali "g44 " tambah ambil eqGPita 2 tambah " k44 " tambah ambil eqKPita 2 tambah " gSilangRendah " tambah eqGSilangRendah tambah " gSilangTinggi " tambah eqGSilangTinggi tambah " pita " tambah panjang eqPitaHz tambah " tapFir " tambah panjang eqFirLaju tambah " tapTengah " tambah ambil eqFirLaju 33
+selesai fungsi

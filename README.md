@@ -1,25 +1,23 @@
 # PLA Equalizer
 
-Equalizer dan crossover buatan sendiri dari nol, perintah Bos rasa.
+Equalizer dan crossover buatan sendiri, ditulis dengan Bahasa
+Nusantara. Tidak ada Java, Kotlin, XML, atau Gradle di pohon ini.
 
-Rancangan Bos: volume jadi satu per saluran, kanan ya kanan, kiri
-ya kiri. Pita equalizer adalah kontrol karakter: menaikkan
-karakter pita seperti 60 Hz memperkuat karakternya saja, tidak ada
-volume per pita. Volume sendiri per jalur hanya milik crossover
-(low, mid, high), karena karakternya dia sendiri. Karakter tiap
-pita tetap konsisten saat dinaikkan dan tidak terpengaruh volume
-saluran.
+Aturan suara Bos rasa:
 
-- Karakter pita 31 Hz sampai 16 kHz, termasuk pita 44 Hz yang
-  bass-nya panjang dan bergetar halus.
-- Satu volume per saluran, dengan kontrol per saluran kanan/kiri
-  yang bisa dinyalakan dan dimatikan. Mati berarti kedua saluran
-  jadi satu.
-- Crossover rendah, tengah, tinggi dengan volume tiap jalur.
-  Karakter jalur rendah lembut dan panjang.
-- Kehangatan analog lembut, pengolahan laju contoh lebih tinggi.
-- Pemutar musik sendiri dengan mesin suara PLA penuh.
-- Akses global semaksimal yang Android izinkan untuk mengontrol
-  musik aplikasi lain.
+- Volume satu per saluran: kanan kanan, kiri kiri. Kontrol per
+  saluran bisa dinyalakan (terpisah) atau dimatikan (gabung).
+- Pita 31 hertz sampai 16 kilohertz, termasuk 44 hertz, hanya
+  kontrol karakter. Tidak ada volume per pita.
+- Volume per jalur hanya milik crossover rendah, tengah, tinggi.
+- Karakter 44 hertz: bass panjang, halus, bergetar.
+- Mesin suara buatan sendiri, hangat dan lembut, treble tidak kasar.
 
-Mesin suara ditulis sendiri, bukan mesin equalizer orang lain.
+Pemutar musik di dalam aplikasi memakai mesin suara sendiri.
+Suara semua aplikasi memakai jalur global Android semaksimal yang
+Android izinkan.
+
+CI menyusun dua tahap tanpa JDK dan Gradle: cermin menyusun
+penyusun Nusantara, lalu penyusun Nusantara menyusun aplikasi ini.
+Bila secret kunci bersama PLA belum dipasang, APK berlabel uji dan
+tidak masuk PLA Store.

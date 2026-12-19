@@ -1,0 +1,92 @@
+nama aplikasi "Uji Equalizer"
+versi aplikasi "0.1"
+paket aplikasi "id.pla.equalizeruji"
+kode versi aplikasi 1
+sdk minimal aplikasi 24
+sdk target aplikasi 34
+
+buat karakter31 sama dengan 0
+buat karakter44 sama dengan 3
+buat karakter60 sama dengan 0
+buat karakter100 sama dengan 0
+buat karakter160 sama dengan 0
+buat karakter250 sama dengan 0
+buat karakter400 sama dengan 0
+buat karakter630 sama dengan 0
+buat karakter1000 sama dengan 0
+buat karakter1600 sama dengan 0
+buat karakter2500 sama dengan 0
+buat karakter4000 sama dengan 0
+buat karakter6300 sama dengan 0
+buat karakter10000 sama dengan 0
+buat karakter16000 sama dengan 0
+buat volumeKiri sama dengan 80
+buat volumeKanan sama dengan 80
+buat perSaluran sama dengan 1
+buat jalurRendah sama dengan 0
+buat jalurTengah sama dengan 0
+buat jalurTinggi sama dengan 0
+buat kehangatan sama dengan 1
+
+layar Beranda utama
+    judul "Beranda"
+    geser "Karakter 44 Hz" nilai karakter44 minimal -12 maksimal 12 ketika berubah ubahKarakter
+    geser "Volume kiri" nilai volumeKiri minimal 0 maksimal 100 ketika berubah ubahVolume
+    geser "Volume kanan" nilai volumeKanan minimal 0 maksimal 100 ketika berubah ubahVolume
+    tombol "Pilih lagu" ketika ditekan pilihLaguKu
+    tombol "Putar" ketika ditekan putarKu
+    tombol "Jeda" ketika ditekan jedaKu
+    tombol "Lanjut" ketika ditekan lanjutKu
+    tombol "Berhenti" ketika ditekan berhentiKu
+    tombol "Nada contoh" ketika ditekan nadaKu
+    tombol "Suara global" ketika ditekan globalKu
+    tombol "Matikan global" ketika ditekan matikanGlobalKu
+selesai layar
+
+fungsi ubahKarakter kini berjenis angka menghasilkan angka
+    kembali kini
+selesai fungsi
+
+fungsi ubahVolume kini berjenis angka menghasilkan angka
+    kembali kini
+selesai fungsi
+
+fungsi pilihLaguKu kini berjenis angka menghasilkan angka
+    pilih lagu
+    kembali kini
+selesai fungsi
+
+fungsi putarKu kini berjenis angka menghasilkan angka
+    putar lagu
+    kembali kini
+selesai fungsi
+
+fungsi jedaKu kini berjenis angka menghasilkan angka
+    jeda lagu
+    kembali kini
+selesai fungsi
+
+fungsi lanjutKu kini berjenis angka menghasilkan angka
+    lanjut lagu
+    kembali kini
+selesai fungsi
+
+fungsi berhentiKu kini berjenis angka menghasilkan angka
+    berhenti lagu
+    kembali kini
+selesai fungsi
+
+fungsi nadaKu kini berjenis angka menghasilkan angka
+    putar nada contoh
+    kembali kini
+selesai fungsi
+
+fungsi globalKu kini berjenis angka menghasilkan angka
+    terapkan suara global
+    kembali kini
+selesai fungsi
+
+fungsi matikanGlobalKu kini berjenis angka menghasilkan angka
+    matikan suara global
+    kembali kini
+selesai fungsi
