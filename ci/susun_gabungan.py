@@ -3081,6 +3081,8 @@ class Penyusun:
         self.jumlah_aksi_akses = 0
         self.kelas_akses = "L%s/AksesBaris;" % paket_kelas
         self.kelas_pemilik = "L%s/AksesPemilik;" % paket_kelas
+        self.kelas_penanggap_dialog = (
+            "L%s/PenanggapDialog;" % paket_kelas)
         self.bentuk = {"Kesalahan": [("pesan", "teks"),
                                      ("baris", "angka")]}
         self.bentuk.update(program.bentuk)
@@ -4925,7 +4927,7 @@ class Penyusun:
             # onClick tombol; disimpan terpisah dari kamus
             # metode yang berkunci nama saja.
             self.metode_dialog = dex.Metode(
-                self.nama_kelas, "onClick",
+                self.nama_kelas, "tanganiDialog",
                 (KOSONG, [DIALOG_ANTARMUKA, BILANGAN]),
                 AKSES_UMUM)
             maya.append(self.metode_dialog)
@@ -5089,8 +5091,7 @@ class Penyusun:
                 ([PENDENGAR_KETUK]
                  if self.ada_ketuk or self.ada_daftar_menu
                  else [])
-                + ([PENDENGAR_DIALOG] if self.ada_dialog
-                   else [])
+                + []
                 + ([PENDENGAR_SUARA] if self.ada_suara
                    else [])
                 + ([PENDENGAR_TEKS] if self.ada_isianfg
@@ -5100,6 +5101,31 @@ class Penyusun:
                 + ([PENDENGAR_GESER] if self.ada_geser
                    else [])
                 + ([PEKERJA] if self.ada_jaringan else []))))
+        if self.ada_dialog:
+            buat_dialog = dex.Metode(
+                self.kelas_penanggap_dialog, "<init>",
+                (KOSONG, [self.nama_kelas]),
+                AKSES_UMUM | AKSES_PEMBUAT)
+            klik_dialog = dex.Metode(
+                self.kelas_penanggap_dialog, "onClick",
+                (KOSONG, [DIALOG_ANTARMUKA, BILANGAN]),
+                AKSES_UMUM)
+            self.metode_penanggap_dialog = (
+                buat_dialog, klik_dialog)
+            p.tambah_kelas(dex.Kelas(
+                self.kelas_penanggap_dialog, OBJEK_INDUK,
+                AKSES_UMUM, [buat_dialog], [klik_dialog],
+                medan_contoh=[dex.Medan(
+                    self.kelas_penanggap_dialog, "pemilik",
+                    self.nama_kelas, AKSES_PRIBADI)],
+                antarmuka=[PENDENGAR_DIALOG]))
+            p.tambah_tipe(self.kelas_penanggap_dialog)
+            p.tambah_metode_luar(
+                self.kelas_penanggap_dialog, "<init>",
+                (KOSONG, [self.nama_kelas]))
+            p.tambah_metode_luar(
+                self.nama_kelas, "tanganiDialog",
+                (KOSONG, [DIALOG_ANTARMUKA, BILANGAN]))
         if self.ada_daftar_butir:
             # AksesPemilik: antarmuka pemilik baris menu;
             # AksesBaris: delegate per butir G1.
@@ -10112,11 +10138,17 @@ def _isi_on_click(penyusun):
                     ("setNegativeButton", "tidak")):
                 _teks_fg(penyusun, bingkai, 3,
                          unsur["dialog"][kunci_d])
+                r.buat_objek(
+                    2, penyusun.penulis.indeks_tipe_dari(
+                        penyusun.kelas_penanggap_dialog))
+                r.panggil(0x70, bingkai.indeks_metode(
+                    penyusun.kelas_penanggap_dialog, "<init>",
+                    (KOSONG, [penyusun.nama_kelas])), [2, diri])
                 r.panggil(0x6E, bingkai.indeks_metode(
                     DIALOG_PEMBANGUN, nama_m,
                     (DIALOG_PEMBANGUN,
                      [RANGKAIAN, PENDENGAR_DIALOG])),
-                    [1, 3, diri])
+                    [1, 3, 2])
                 r.hasil_panggilan(1, objek=True)
             r.panggil(0x6E, bingkai.indeks_metode(
                 DIALOG_PEMBANGUN, "show",
@@ -16478,6 +16510,35 @@ def _rf_audio_rfutasaudio_run(e):
     e.kembali()
     e.selesai()
 
+def _isi_penanggap_dialog(penyusun):
+    """PenanggapDialog: simpan pemilik, onClick meneruskan
+    ke pemilik.tanganiDialog. Satu onClick per kelas."""
+    buat_dialog, klik_dialog = \
+        penyusun.metode_penanggap_dialog
+    p = penyusun.penulis
+    r = Perakit()
+    r.panggil(0x70, p.indeks_metode_dari(
+        OBJEK_INDUK, "<init>", (KOSONG, [])), [1])
+    r.simpan_medan(
+        2, 1,
+        p.indeks_medan_dari(penyusun.kelas_penanggap_dialog,
+                            "pemilik", penyusun.nama_kelas),
+        "teks")
+    r.kembali()
+    buat_dialog.kode = dex.Kode(3, 2, 2, r.selesai())
+    r = Perakit()
+    r.ambil_medan(
+        0, 2,
+        p.indeks_medan_dari(penyusun.kelas_penanggap_dialog,
+                            "pemilik", penyusun.nama_kelas),
+        "teks")
+    r.panggil(0x6E, p.indeks_metode_dari(
+        penyusun.nama_kelas, "tanganiDialog",
+        (KOSONG, [DIALOG_ANTARMUKA, BILANGAN])), [0, 3, 4])
+    r.kembali()
+    klik_dialog.kode = dex.Kode(5, 3, 3, r.selesai())
+
+
 def _gambar_geser(penyusun, bingkai, unsur):
     """SeekBar: label keterangan tepat sekali, nilai keadaan
     terbaca, nilai awal dari global terikat."""
@@ -16949,6 +17010,7 @@ def _isi_metode_fg(penyusun):
         r.kembali()
         penyusun.metode_dialog.kode = dex.Kode(
             bingkai.jumlah_register, 3, 3, r.selesai())
+        _isi_penanggap_dialog(penyusun)
     if penyusun.ada_suara:
         # bicaraFg(teks, kecepatanPersen): bahasa id-ID,
         # kecepatan persen jadi laju, QUEUE_FLUSH.

@@ -15626,12 +15626,13 @@ catatan sandi tidak diisi awal dan tidak diumumkan.
     svAtur2 0 4
     ly2PanggilVirtual "Landroid/app/AlertDialog$Builder;" "setView" "Landroid/app/AlertDialog$Builder;" "Landroid/view/View;"
     jnHasil 3 1
+    ly2EmitPenanggapDialog (ambil ly2ULayar unsurIdx) 5 8
     ly2Teks 3 (ambil jeUDialogYa unsurIdx)
-    svAtur3 0 3 8
+    svAtur3 0 3 5
     ly2PanggilVirtual "Landroid/app/AlertDialog$Builder;" "setPositiveButton" "Landroid/app/AlertDialog$Builder;" "Ljava/lang/CharSequence; Landroid/content/DialogInterface$OnClickListener;"
     jnHasil 3 1
     ly2Teks 3 (ambil jeUDialogTidak unsurIdx)
-    svAtur3 0 3 8
+    svAtur3 0 3 5
     ly2PanggilVirtual "Landroid/app/AlertDialog$Builder;" "setNegativeButton" "Landroid/app/AlertDialog$Builder;" "Ljava/lang/CharSequence; Landroid/content/DialogInterface$OnClickListener;"
     jnHasil 3 1
     svAtur1 0
@@ -18059,9 +18060,8 @@ fungsi ly2AntarmukaLayar layarIdx berjenis angka menghasilkan teks
     jika ly2JumlahJenisLayar layarIdx "geser" lebih dari 0
         ubah hasil sama dengan hasil tambah " Landroid/widget/SeekBar$OnSeekBarChangeListener;"
     selesai jika
-    jika ly2AdaAksiUnsurLayar layarIdx "dialog" "utama-dialog" "kedua-dialog" sama dengan 1 atau jeAdaDialogLayar layarIdx sama dengan 1
-        ubah hasil sama dengan hasil tambah " Landroid/content/DialogInterface$OnClickListener;"
-    selesai jika
+    catatan Dialog diteruskan delegate PenanggapDialog,
+    catatan layar tidak lagi pendengar dialog langsung.
     jika ly2AdaAksiUnsurLayar layarIdx "suara" "utama-suara" "kedua-suara" sama dengan 1
         ubah hasil sama dengan hasil tambah " Landroid/speech/tts/TextToSpeech$OnInitListener;"
     selesai jika
@@ -18079,9 +18079,17 @@ fungsi ly2DaftarkanKelasLayar layarIdx berjenis angka
         dxDaftarMetode kelas "aksiAkses" "Z" "I"
         dxAturMetodeTerakhir 1 1
     selesai jika
-    jika ly2AdaAksiUnsurLayar layarIdx "dialog" "utama-dialog" "kedua-dialog" sama dengan 1 atau jeAdaDialogLayar layarIdx sama dengan 1
-        dxDaftarMetode kelas "onClick" "V" "Landroid/content/DialogInterface; I"
+    jika ly2AdaDialogLayar layarIdx sama dengan 1
+        dxDaftarMetode kelas "tanganiDialog" "V" "Landroid/content/DialogInterface; I"
         dxAturMetodeTerakhir 1 1
+        buat kelasDialog sama dengan ly2KelasPenanggapDialog layarIdx
+        dxDaftarMetode kelasDialog "<init>" "V" kelas
+        dxAturMetodeTerakhir 65537 0
+        dxDaftarMetode kelasDialog "onClick" "V" "Landroid/content/DialogInterface; I"
+        dxAturMetodeTerakhir 1 1
+        dxTambahMetodeRef kelasDialog "<init>" "V" kelas
+        dxTambahMetodeRef kelas "tanganiDialog" "V" "Landroid/content/DialogInterface; I"
+        dxTambahTipe kelasDialog
     selesai jika
     jika ly2AdaAksiUnsurLayar layarIdx "suara" "utama-suara" "kedua-suara" sama dengan 1
         dxDaftarMetode kelas "onInit" "V" "I"
@@ -18178,6 +18186,11 @@ fungsi ly2DaftarkanKelasSemua
         buat kelas sama dengan ly2KelasLayar i
         dxDaftarKelas kelas "Landroid/app/Activity;" 1
         dxAturAntarmukaKelas kelas (ly2AntarmukaLayar i)
+        jika ly2AdaDialogLayar i sama dengan 1
+            dxDaftarKelas (ly2KelasPenanggapDialog i) "Ljava/lang/Object;" 1
+            dxAturAntarmukaKelas (ly2KelasPenanggapDialog i) "Landroid/content/DialogInterface$OnClickListener;"
+            dxDaftarMedan (ly2KelasPenanggapDialog i) "pemilik" kelas 2
+        selesai jika
         dxDaftarMedan kelas "ketukan" "I" 2
         dxDaftarMedan kelas "statusTeks" "Landroid/widget/TextView;" 2
         dxDaftarMedan kelas "dialogKini" "I" 2
@@ -19044,6 +19057,46 @@ catatan v0 id v1 nilai v2 masukan penangan v3 gores.
     jnSelesaiMetode
     kembali jnKataJadiByte
 selesai fungsi
+fungsi ly2AdaDialogLayar layarIdx berjenis angka menghasilkan angka
+    jika ly2AdaAksiUnsurLayar layarIdx "dialog" "utama-dialog" "kedua-dialog" sama dengan 1 atau jeAdaDialogLayar layarIdx sama dengan 1
+        kembali 1
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi ly2KelasPenanggapDialog layarIdx berjenis angka menghasilkan teks
+    kembali u5AwalanKelas tambah "PenanggapDialog" tambah ambil ly2Nama layarIdx tambah ";"
+selesai fungsi
+fungsi ly2EmitPenanggapDialog layarIdx berjenis angka regTujuan berjenis angka regThis berjenis angka
+catatan Buat delegate dialog pemilik layar ini di regTujuan.
+    ly2Baru regTujuan (ly2KelasPenanggapDialog layarIdx)
+    svAtur2 regTujuan regThis
+    ubah ly2Rujukan sama dengan ly2IndeksMetodeCepat (ly2KelasPenanggapDialog layarIdx) "<init>" "V" (ly2KelasLayar layarIdx)
+    svInvoke 112 ly2Rujukan
+selesai fungsi
+fungsi ly2KodeInitPenanggapDialog layarIdx berjenis angka menghasilkan byte
+catatan v1 diri delegate v2 pemilik layar.
+    jnMulaiMetode 0
+    svAtur1 1
+    ly2PanggilKonstruktor "Ljava/lang/Object;" ""
+    ubah ly2Rujukan sama dengan ly2IndeksMedanCepat (ly2KelasPenanggapDialog layarIdx) "pemilik" (ly2KelasLayar layarIdx)
+    svMedan 91 2 1 ly2Rujukan
+    jnKembaliKosong
+    jnSelesaiMetode
+    kembali jnKataJadiByte
+selesai fungsi
+fungsi ly2KodeKlikPenanggapDialog layarIdx berjenis angka menghasilkan byte
+catatan v2 diri delegate v3 dialog v4 pilihan; teruskan
+catatan ke pemilik.tanganiDialog, satu onClick per kelas.
+    jnMulaiMetode 0
+    ubah ly2Rujukan sama dengan ly2IndeksMedanCepat (ly2KelasPenanggapDialog layarIdx) "pemilik" (ly2KelasLayar layarIdx)
+    svMedan 84 0 2 ly2Rujukan
+    svAtur3 0 3 4
+    ubah ly2Rujukan sama dengan ly2IndeksMetodeCepat (ly2KelasLayar layarIdx) "tanganiDialog" "V" "Landroid/content/DialogInterface; I"
+    svInvoke 110 ly2Rujukan
+    jnKembaliKosong
+    jnSelesaiMetode
+    kembali jnKataJadiByte
+selesai fungsi
 fungsi ly2EmitTulisanVariabel layarIdx berjenis angka unsurIdx berjenis angka regThis berjenis angka
 catatan TextView v1 diisi global teks Hitung, disimpan ke
 catatan medan tulisanTeks<unsur> supaya diperbarui sesudah ketuk.
@@ -19242,12 +19295,13 @@ catatan Register onClick View: v8 diri v3 teks v4 pembangun.
     svAtur2 4 3
     ly2PanggilVirtual "Landroid/app/AlertDialog$Builder;" "setMessage" "Landroid/app/AlertDialog$Builder;" "Ljava/lang/CharSequence;"
     jnHasil 4 1
+    ly2EmitPenanggapDialog layarIdx 5 8
     ly2Teks 3 (ambil ly2UYaLabel unsurIdx)
-    svAtur3 4 3 8
+    svAtur3 4 3 5
     ly2PanggilVirtual "Landroid/app/AlertDialog$Builder;" "setPositiveButton" "Landroid/app/AlertDialog$Builder;" "Ljava/lang/CharSequence; Landroid/content/DialogInterface$OnClickListener;"
     jnHasil 4 1
     ly2Teks 3 (ambil ly2UTidakLabel unsurIdx)
-    svAtur3 4 3 8
+    svAtur3 4 3 5
     ly2PanggilVirtual "Landroid/app/AlertDialog$Builder;" "setNegativeButton" "Landroid/app/AlertDialog$Builder;" "Ljava/lang/CharSequence; Landroid/content/DialogInterface$OnClickListener;"
     jnHasil 4 1
     svAtur1 4
@@ -19723,9 +19777,14 @@ fungsi ly2PasangKelas layarIdx berjenis angka
     dxTetapkanKode (ly2KodeOnCreate layarIdx) 12 2 5
     dxPilihMetodeDef kelas "onClick" "V" "Landroid/view/View;"
     dxTetapkanKode (ly2KodeOnClick layarIdx) 10 2 3
-    jika ly2AdaAksiUnsurLayar layarIdx "dialog" "utama-dialog" "kedua-dialog" sama dengan 1 atau jeAdaDialogLayar layarIdx sama dengan 1
-        dxPilihMetodeDef kelas "onClick" "V" "Landroid/content/DialogInterface; I"
+    jika ly2AdaDialogLayar layarIdx sama dengan 1
+        dxPilihMetodeDef kelas "tanganiDialog" "V" "Landroid/content/DialogInterface; I"
         dxTetapkanKode (ly2KodeDialog layarIdx) 12 3 3
+        buat kelasDialog sama dengan ly2KelasPenanggapDialog layarIdx
+        dxPilihMetodeDef kelasDialog "<init>" "V" kelas
+        dxTetapkanKode (ly2KodeInitPenanggapDialog layarIdx) 3 2 1
+        dxPilihMetodeDef kelasDialog "onClick" "V" "Landroid/content/DialogInterface; I"
+        dxTetapkanKode (ly2KodeKlikPenanggapDialog layarIdx) 5 3 3
     selesai jika
     jika ly2AdaAksiUnsurLayar layarIdx "suara" "utama-suara" "kedua-suara" sama dengan 1
         dxPilihMetodeDef kelas "onInit" "V" "I"
