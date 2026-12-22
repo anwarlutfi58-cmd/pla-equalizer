@@ -1,5 +1,28 @@
 # Catatan Rilis PLA Equalizer
 
+Versi uji 1.0.9 (23 Desember 2026, penerapan Rabu):
+layar panjang kini bisa digulir sampai unsur terakhir
+karena susunan tegak setiap layar dibungkus ScrollView
+satu anak dengan paneTitle judul di wadah terluar dan
+urutan fokus tidak berubah. Label tidak dobel: label
+klik butir preset menjadi Pilih judul sedangkan butir
+buka layar tetap Buka judul, label geser karakter dan
+volume terlihat mata di atas SeekBar tetapi tidak
+terbaca dobel oleh TalkBack, dan pengumuman preset
+terdengar tepat sekali dari status tanpa Toast ulang.
+Gerbang soft-fail verifikator ART dan dexdump resmi
+tetap wajib lulus di CI, tahap1, DEX tersimpan, tahap2,
+dan periksa APK. Penyusun pohon ini sama persis dengan
+penyusun Nusantara v0.8.11. Rumus versi CI digeser
+1.0.(run-8) berkode 10005+run supaya run berikutnya
+menerbitkan 1.0.9 kode 10022, di atas 1.0.8 kode
+10021 yang disiapkan lokal untuk penerapan Rabu.
+Kunci uji tetap RSA 2048 bit di luar repo untuk APK
+yang dikirim ke Bos, bukan kunci bersama PLA, tidak
+masuk PLA Store. Belum terbukti terpasang, terbuka,
+berbunyi, dan terbaca rapi dengan TalkBack di HP
+Galaxy A06, jadi belum disebut 100 persen.
+
 PLA Equalizer ditulis ulang dengan Bahasa Nusantara, susunan
 mengikuti Manager, mesin suara buatan sendiri. Volume satu per
 saluran kanan dan kiri, pita 31 hertz sampai 16 kilohertz hanya
@@ -11,3 +34,64 @@ Perbaikan tanda tangan: nilai blok tanda tangan v2 kini
 memakai bungkus urutan berpanjang penanda berpanjang sesuai
 spesifikasi resmi Android, sehingga APK diterima pemasang
 Android. Pemeriksa APK diperketat dan menolak bentuk lama.
+
+Perbaikan berikutnya dari pohon lokal v1.0.6 uji yang sudah
+dikirim ke Bos (66.173 byte): entri tersimpan APK kini sejajar
+4 byte, kunci uji RSA 2048 bit tetap, dan perintah buka layar
+tidak lagi memanggil dirinya sendiri. Pemeriksa APK menolak
+kunci di bawah 2048 bit, entri tidak sejajar, dan pola rekursi
+itu. Rumus versi CI digeser supaya run berikutnya menerbitkan
+v1.0.7 berkode 10020 dan tidak mengulang v1.0.4 sampai v1.0.6
+yang dibangun lokal berkode 10017 sampai 10019.
+
+Perbaikan invoke runtime suara (22 Desember 2026, lokal):
+jumlah register invoke cermin kini menghitung kata register
+argumen lebar, move-result lebar tidak lagi dobel, rfPasang
+membongkar kode register dengan sisaBagi sehingga outs_size
+tidak nol, delegate dialog dan rujukan SeekBar hanya lahir
+bila geser dipakai, dan bukanBit memakai opcode not-int
+124. Bangun ulang dua tahap menghasilkan APK sama persis
+v1.0.6 uji terkirim (66.173 byte); cermin pohon asal gagal
+audit invoke Math.tan, cermin sesudah perbaikan lulus.
+
+Perbaikan verifikator DEX (22 Desember 2026, lokal): shorty
+proto larik kini L bukan kurung siku, daerah try dipecah tak
+tumpang tindih, metode privat tidak lagi di daftar virtual
+dan run utas audio publik maya, register id/dialogKini dan
+penghitung putarBerkas dimuat ulang/reset di titik gabung,
+neg-float dan konversi float/double runtime suara memakai
+opcode yang benar, jalankanAudio registernya cukup untuk
+pengumuman v9, dan gerbang dexdump resmi tanpa -j wajib
+lulus di tahap1, DEX tersimpan, tahap2, dan periksa APK.
+Tambalan soft-fail verifikator ART: register tangkap
+kesalahan tidak lagi campur tipe sesudah try, throw
+hanya Kesalahan, medan Kesalahan dibaca sesudah
+check-cast, konversi float dan long memakai register
+bertipe benar, jalankanAudio registernya sepuluh
+supaya pengumuman v9 di dalam metode, penghitung
+berkala putarBerkas pindah ke register yang tidak
+ditindih register lebar antrean, dan pengumuman
+kamera memakai register yang sudah mati. Penyusun
+pohon ini sama persis dengan penyusun Nusantara
+v0.8.10.
+
+Penerapan Rabu 23 Desember 2026: penyusun, cermin, dan
+pembangkit sumber daya disinkronkan utuh dari pohon
+gabungan Nusantara terbaru (bootstrap gen1 sama gen2
+terbukti), menggantikan salinan penyusun lama pohon
+ini, supaya sumber tidak mundur dari ZIP v1.0.7 yang
+disiapkan lokal tetapi tautan unduhnya ditahan dan
+belum terkirim ke Bos. Rumus versi CI digeser lagi
+1.0.(run-9) berkode 10004+run supaya run Rabu
+menerbitkan v1.0.8 kode 10021, di atas perbaikan
+mendesak v1.0.7 kode 10020 yang disiapkan lokal
+tetapi ditahan dan belum terkirim, bukan
+menerbitkan ulang versi dan kode sama dengan isi
+berbeda. Gerbang dexdump resmi tanpa -j wajib lulus
+di CI, tahap1, DEX tersimpan, tahap2, dan periksa
+APK; langkah CI memeriksa dexdump runner lebih dulu
+dan berhenti terang bila tidak ada. APK untuk Bos
+dibangun lokal kunci uji tetap RSA 2048 bit dan
+dikirim terpisah dari ZIP sumber; APK CI jangan
+dikirim. Belum terbukti terpasang, terbuka, berbunyi,
+dan terbaca rapi dengan TalkBack di HP Galaxy A06.

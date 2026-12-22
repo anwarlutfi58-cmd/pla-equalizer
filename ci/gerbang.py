@@ -49,8 +49,8 @@ def periksa_pohon(akar):
 
 
 # Tambalan pohon final 2026-12-19: ukuran Bos folder java/xml hilang
-# dijaga terang + daftar putih tepat 20 jalur.
-JALUR_WAJIB = ['.github/workflows/build.yml', '.gitignore', 'CATATAN-RILIS.md', 'README.md', 'ci/bangun.py', 'ci/gerbang.py', 'ci/periksa_apk.py', 'ci/susun_gabungan.py', 'nusantara/badan/badan-equalizer.nusantara', 'nusantara/penyusun/penyusun-umum5.nusantara', 'nusantara/pustaka/equalizer-nusantara.nusantara', 'nusantara/sumber-daya/pembangkit-sumber-daya.nusantara', 'nusantara/uji/uji-equalizer.nusantara']
+# dijaga terang + daftar putih tepat 14 jalur.
+JALUR_WAJIB = ['.github/workflows/build.yml', '.gitignore', 'CATATAN-RILIS.md', 'README.md', 'ci/bangun.py', 'ci/gerbang.py', 'ci/gerbang_softfail.py', 'ci/periksa_apk.py', 'ci/susun_gabungan.py', 'nusantara/badan/badan-equalizer.nusantara', 'nusantara/penyusun/penyusun-umum5.nusantara', 'nusantara/pustaka/equalizer-nusantara.nusantara', 'nusantara/sumber-daya/pembangkit-sumber-daya.nusantara', 'nusantara/uji/uji-equalizer.nusantara']
 FOLDER_TERLARANG = {"java", "xml", "gradle"}
 
 def periksa_daftar_putih(akar):
@@ -75,7 +75,7 @@ def periksa_daftar_putih(akar):
             if os.path.islink(penuh):
                 masalah.append("berkas symlink dilarang: %s" % rel)
     for rel in sorted(set(terlihat) - set(JALUR_WAJIB)):
-        masalah.append("berkas di luar daftar putih 13 jalur: %s" % rel)
+        masalah.append("berkas di luar daftar putih 14 jalur: %s" % rel)
     for rel in sorted(set(JALUR_WAJIB) - set(terlihat)):
         masalah.append("berkas wajib hilang: %s" % rel)
     return masalah
@@ -285,7 +285,8 @@ def periksa_workflow(akar):
     # Wajib langkah run: sungguhan, masing-masing minimal 2x
     # (job periksa + job rilis pohon final); komentar/echo saja
     # tidak cukup. Mengubah susunan job = ubah angka ini terang.
-    for skrip in ("ci/gerbang.py", "ci/periksa_apk.py"):
+    for skrip in ("ci/gerbang.py", "ci/periksa_apk.py",
+                  "ci/gerbang_softfail.py"):
         jumlah = sum(_hitung_panggilan(
             open(jalur, encoding="utf-8").read(), skrip)
             for jalur in berkas)

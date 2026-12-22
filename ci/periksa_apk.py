@@ -8,15 +8,28 @@ APK Signature Scheme v2, tanda tangan RSA PKCS#1 v1.5 SHA-256
 diverifikasi dari SPKI di blok, sidik sertifikat di blok),
 bukan sekadar magic. Logika v2 mengikuti periksa_apk
 fokus100-0712/ci-nusantara. --sidik-wajib menambah gerbang
-sidik sertifikat blok v2.
+sidik sertifikat blok v2. Gerbang crash buka v0.8.6
+(2026-12-22, jalur C): dexdump resmi TANPA -j wajib
+exit 0 pada tiap classes*.dex (verifikator struktural
+ART yang sama yang menolak DEX cacat di HP), gagal-
+tertutup bila dexdump tidak ditemukan; audit mandiri
+juga menolak shorty proto salah, try_item tumpang
+tindih, dan metode privat/statis di daftar virtual.
+Jangan pernah memakai dexdump -j sebagai bukti sehat:
+-j mematikan verifikasi.
 
 Tidak membaca secret apa pun; hanya berkas APK yang diberikan.
 """
 import argparse
+import glob
 import hashlib
 import io
+import os
+import shutil
 import struct
+import subprocess
 import sys
+import tempfile
 import zipfile
 import zlib
 
@@ -170,6 +183,10 @@ def periksa_v2(apk):
           == 0x0103, "algoritma tanda tangan v2 bukan 0x0103")
     tanda, _ = baca_berpanjang(tanda_daftar[0], 4)
     n, e = rsa_dari_spki(spki)
+    wajib(n.bit_length() >= 2048,
+          "kunci RSA v2 %d bit terlalu lemah, Android "
+          "menolaknya: wajib sekurang-kurangnya 2048 bit"
+          % n.bit_length())
     ukuran_kunci = (n.bit_length() + 7) // 8
     wajib(len(tanda) == ukuran_kunci,
           "panjang tanda tangan %d bukan ukuran kunci %d"
@@ -247,6 +264,261 @@ def hitung_label_dex_tepat(dex, label):
     return tepat
 
 
+def cari_dexdump():
+    """Dexdump resmi: env PLA_DEXDUMP, alat lokal ana,
+    PATH, lalu Android SDK CI (ANDROID_HOME/
+    ANDROID_SDK_ROOT build-tools). None bila tidak ada."""
+    calon = []
+    dari_env = os.environ.get("PLA_DEXDUMP")
+    if dari_env:
+        calon.append(dari_env)
+    calon.append(os.path.expanduser(
+        "~/workspace/alat-android/android-14/dexdump"))
+    di_path = shutil.which("dexdump")
+    if di_path:
+        calon.append(di_path)
+    for akar in (os.environ.get("ANDROID_HOME"),
+                 os.environ.get("ANDROID_SDK_ROOT"),
+                 "/usr/local/lib/android/sdk",
+                 os.path.expanduser("~/Android/Sdk")):
+        if akar:
+            calon += sorted(
+                glob.glob(os.path.join(
+                    akar, "build-tools", "*", "dexdump")),
+                reverse=True)
+    for jalur in calon:
+        if jalur and os.path.isfile(jalur) and \
+                os.access(jalur, os.X_OK):
+            return jalur
+    return None
+
+
+def periksa_dexdump_resmi(dex, nama="classes.dex"):
+    """Gerbang dexdump resmi tanpa -j, exit 0 wajib.
+
+    Tanpa -j dexdump menjalankan verifikator struktural
+    DEX resmi (libdexfile, sama dengan ART/dex2oat)
+    sebelum membongkar; inilah yang menolak v0.8.6
+    (try_item tumpang tindih, shorty larik, privat di
+    daftar virtual) padahal audit lokal lama lulus.
+    Gagal-tertutup: alat hilang atau exit bukan 0
+    berarti APK ditolak, bukan dilewati."""
+    dexdump = cari_dexdump()
+    wajib(dexdump is not None,
+          "dexdump resmi tidak ditemukan (PLA_DEXDUMP, "
+          "~/workspace/alat-android/android-14, PATH, "
+          "Android SDK) — gagal-tertutup, DEX belum "
+          "terbukti diterima verifikator ART")
+    fd, jalur = tempfile.mkstemp(
+        prefix="periksa-", suffix=".dex")
+    try:
+        with os.fdopen(fd, "wb") as berkas:
+            berkas.write(dex)
+        jalan = subprocess.run(
+            [dexdump, "-f", jalur],
+            capture_output=True, text=True, timeout=300)
+    except (OSError, subprocess.TimeoutExpired) as salah:
+        raise Gagal("dexdump resmi gagal jalan: %s" % salah)
+    finally:
+        try:
+            os.remove(jalur)
+        except OSError:
+            pass
+    if jalan.returncode != 0:
+        rincian = " ".join(
+            (jalan.stderr or jalan.stdout or "").split())
+        wajib(False,
+              "dexdump resmi MENOLAK %s (exit %d): %s"
+              % (nama, jalan.returncode, rincian[:300]))
+    return "lulus exit 0 (%s)" % dexdump
+
+
+def periksa_dex_audit(dex):
+    """Gerbang crash 2026-12-21: cacat yang lolos simulator
+    tetapi ditolak ART saat aplikasi dibuka. Menolak
+    deskriptor tipe rusak, move-result salah kategori,
+    invoke jumlah register tidak sama kata argumen,
+    konstruktor bukan invoke-direct, dan invoke-virtual
+    ke metode induk yang ditimpa kelas sendiri (rekursi
+    onCreate tanpa henti)."""
+    import re as _re
+    def u32(o): return struct.unpack_from("<I", dex, o)[0]
+    def u16(o): return struct.unpack_from("<H", dex, o)[0]
+    def teks_dex(off):
+        i = off
+        while dex[i] & 0x80: i += 1
+        akhir = dex.index(b"\x00", i)
+        return dex[i + 1:akhir].decode("utf-8", "replace")
+    ns, so = u32(56), u32(60)
+    nt, to = u32(64), u32(68)
+    np_, po = u32(72), u32(76)
+    nm, mo = u32(88), u32(92)
+    nc, co = u32(96), u32(100)
+    strings = [teks_dex(u32(so + 4 * i)) for i in range(ns)]
+    types = [strings[u32(to + 4 * i)] for i in range(nt)]
+    for t in types:
+        wajib(t == "V" or _re.fullmatch(
+            r"\[*(L[^;./][^;]*;|[ZBCSIFJD])", t) is not None,
+            "deskriptor tipe DEX rusak: %r" % t)
+    protos = []
+    for i in range(np_):
+        singkat_idx, ret, params = struct.unpack_from(
+            "<III", dex, po + 12 * i)
+        ps = []
+        if params:
+            ps = [types[u16(params + 4 + 2 * j)]
+                  for j in range(u32(params))]
+        # Shorty wajib persis turunan proto: objek dan
+        # larik sama-sama L, bukan kurung siku.
+        def huruf(t):
+            return "L" if t[0] in "L[" else t[0]
+        harap = huruf(types[ret]) + "".join(
+            huruf(t) for t in ps)
+        wajib(strings[singkat_idx] == harap,
+              "shorty proto %d %r harus %r"
+              % (i, strings[singkat_idx], harap))
+        protos.append((types[ret], ps))
+    methods = []
+    for i in range(nm):
+        cls, proto, name = struct.unpack_from("<HHI", dex, mo + 8 * i)
+        methods.append((types[cls], protos[proto], strings[name]))
+    def uleb(off):
+        r = s = 0
+        while True:
+            b = dex[off]; off += 1; r |= (b & 0x7f) << s; s += 7
+            if not b & 0x80: return r, off
+    classes = []
+    for i in range(nc):
+        cls, acc, sup = u32(co + 32 * i), u32(co + 32 * i + 4), u32(co + 32 * i + 8)
+        classes.append((types[cls],
+                        types[sup] if sup != 0xFFFFFFFF else None,
+                        u32(co + 32 * i + 24)))
+    def anggota(off):
+        if not off: return [], []
+        sf, off = uleb(off); inf, off = uleb(off)
+        dm, off = uleb(off); vm, off = uleb(off)
+        for _ in range(sf + inf):
+            _, off = uleb(off); _, off = uleb(off)
+        hasil = []
+        for jenis_daftar, n in (("langsung", dm),
+                                ("maya", vm)):
+            idx = 0
+            for _ in range(n):
+                diff, off = uleb(off); acc, off = uleb(off)
+                code, off = uleb(off); idx += diff
+                hasil.append((idx, acc, code, jenis_daftar))
+        return hasil, off
+    def kategori(t):
+        return ("V" if t == "V" else "W" if t in ("J", "D")
+                else "R" if t[0] in "L[" else "I")
+    panjang = [1] * 256
+    for ops, n in [([0x02,0x05,0x08,0x13,0x15,0x16,0x19,0x1a,0x1c,
+                     0x1f,0x20,0x22,0x23,0x29], 2),
+                   ([0x03,0x06,0x09,0x14,0x17,0x1b,0x24,0x25,0x26,
+                     0x2a,0x2b,0x2c], 3),
+                   (list(range(0x2d,0x3e)), 2),
+                   (list(range(0x44,0x6e)), 2),
+                   (list(range(0x6e,0x79)), 3),
+                   (list(range(0x90,0xb0)), 2),
+                   (list(range(0xd0,0xe3)), 2)]:
+        for o in ops: panjang[o] = n
+    panjang[0x18] = 5
+    terdefinisi = {}
+    for nama_kelas, induk, classdata in classes:
+        daftar, _ = anggota(classdata)
+        terdefinisi[nama_kelas] = {
+            (methods[i][2], methods[i][1][0], tuple(methods[i][1][1]))
+            for i, _a, _c, _j in daftar}
+    for nama_kelas, induk, classdata in classes:
+        daftar, _ = anggota(classdata)
+        for idx, acc, code, jenis_daftar in daftar:
+            # Daftar metode DEX sah: maya tidak boleh
+            # privat/statis/konstruktor, langsung wajib
+            # privat/statis/konstruktor.
+            nama_m = methods[idx][2]
+            if jenis_daftar == "maya":
+                wajib(not acc & 0x0002 and not acc & 0x0008
+                      and nama_m not in ("<init>", "<clinit>"),
+                      "metode maya privat/statis/konstruktor "
+                      "%s->%s akses %#x" % (nama_kelas, nama_m, acc))
+            else:
+                wajib(acc & 0x0002 or acc & 0x0008
+                      or nama_m in ("<init>", "<clinit>"),
+                      "metode langsung bukan privat/statis/"
+                      "konstruktor %s->%s akses %#x"
+                      % (nama_kelas, nama_m, acc))
+            if not code: continue
+            insns = u32(code + 12)
+            # try_item terurut dan tidak tumpang tindih:
+            # awal berikutnya >= akhir sebelumnya.
+            jumlah_coba = u16(code + 6)
+            if jumlah_coba:
+                letak_coba = code + 16 + 2 * insns
+                if insns % 2:
+                    letak_coba += 2
+                akhir_sebelum = 0
+                for t in range(jumlah_coba):
+                    awal_c, banyak_c, _off_h = \
+                        struct.unpack_from(
+                            "<IHH", dex, letak_coba + 8 * t)
+                    wajib(banyak_c > 0
+                          and awal_c + banyak_c <= insns,
+                          "try_item di luar insns %s->%s "
+                          "awal %d banyak %d insns %d"
+                          % (nama_kelas, nama_m, awal_c,
+                             banyak_c, insns))
+                    wajib(awal_c >= akhir_sebelum,
+                          "try_item tumpang tindih %s->%s "
+                          "awal %d sebelum akhir %d"
+                          % (nama_kelas, nama_m, awal_c,
+                             akhir_sebelum))
+                    akhir_sebelum = awal_c + banyak_c
+            units = struct.unpack_from("<%dH" % insns, dex, code + 16)
+            pc = 0; sebelum = None
+            while pc < insns:
+                u = units[pc]; op = u & 0xFF; ln = panjang[op]
+                if op == 0 and (u >> 8) in (1, 2, 3):
+                    k = u >> 8
+                    ln = (4 + units[pc+1] * 2 if k == 1 else
+                          2 + units[pc+1] * 4 if k == 2 else
+                          4 + ((units[pc+2] | units[pc+3] << 16)
+                               * units[pc+1] + 1) // 2)
+                if op in (0x0A, 0x0B, 0x0C):
+                    mau = {0x0A: "I", 0x0B: "W", 0x0C: "R"}[op]
+                    wajib(sebelum == mau,
+                          "move-result kategori %s untuk hasil %s "
+                          "di %s->%s pc=%d" % (mau, sebelum,
+                          nama_kelas, methods[idx][2], pc))
+                    sebelum = None
+                elif 0x6E <= op <= 0x78:
+                    mm = methods[units[pc + 1]]
+                    sebelum = kategori(mm[1][0])
+                    kata = ((0 if op in (0x71, 0x77) else 1)
+                            + sum(2 if t in "JD" else 1
+                                  for t in mm[1][1]))
+                    jumlah = (u >> 8) & 0xFF if op >= 0x74 else (u >> 12) & 0xF
+                    wajib(jumlah == kata,
+                          "invoke jumlah register %d tidak sama "
+                          "kata argumen %d: %s->%s di %s->%s pc=%d"
+                          % (jumlah, kata, mm[0], mm[2],
+                             nama_kelas, methods[idx][2], pc))
+                    wajib(mm[2] not in ("<init>", "<clinit>")
+                          or op in (0x70, 0x76),
+                          "konstruktor bukan invoke-direct: %s" % mm[0])
+                    wajib(not (op in (0x6E, 0x74) and mm[0] == induk
+                               and (mm[2], mm[1][0], tuple(mm[1][1]))
+                               in terdefinisi[nama_kelas]),
+                          "invoke-virtual ke metode induk yang "
+                          "ditimpa (rekursi): %s->%s di %s"
+                          % (mm[0], mm[2], nama_kelas))
+                elif op in (0x24, 0x25):
+                    sebelum = "R"
+                else:
+                    sebelum = None
+                pc += ln
+    return {"audit_dex": "lulus"}
+
+
 def periksa(apk, paket="id.pla.bahasa", label="Nusantara",
             sidik_wajib=None):
     hasil = {}
@@ -256,6 +528,16 @@ def periksa(apk, paket="id.pla.bahasa", label="Nusantara",
     hasil["entri"] = nama
     wajib("AndroidManifest.xml" in nama, "manifes hilang")
     wajib("classes.dex" in nama, "classes.dex hilang")
+    # Android 11+ menolak resources.arsc tidak sejajar 4 byte
+    # (targetSdk 30+); semua entri tersimpan wajib sejajar.
+    for info in arsip.infolist():
+        if info.compress_type == zipfile.ZIP_STORED:
+            nlen, elen = struct.unpack_from(
+                "<HH", apk, info.header_offset + 26)
+            data_offset = info.header_offset + 30 + nlen + elen
+            wajib(data_offset % 4 == 0,
+                  "entri %s tidak sejajar 4 byte (offset %d)"
+                  % (info.filename, data_offset))
     manifes = arsip.read("AndroidManifest.xml")
     dex = arsip.read("classes.dex")
     wajib(dex[:8] == b"dex\n035\x00", "header DEX salah")
@@ -264,6 +546,15 @@ def periksa(apk, paket="id.pla.bahasa", label="Nusantara",
           "adler DEX salah")
     wajib(hashlib.sha1(dex[32:]).digest() == dex[12:32],
           "sha1 DEX salah")
+    # Gerbang resmi dulu: dexdump tanpa -j exit 0 wajib
+    # tiap classes*.dex, supaya penolakan v0.8.6 datang
+    # dari verifikator ART resmi, bukan hanya audit lokal.
+    for nama_dex in sorted(
+            n for n in nama
+            if n.startswith("classes") and n.endswith(".dex")):
+        hasil["dexdump_resmi_" + nama_dex] = \
+            periksa_dexdump_resmi(arsip.read(nama_dex), nama_dex)
+    hasil.update(periksa_dex_audit(dex))
     wajib(a_paket_ada(manifes, dex, paket),
           "paket %s tidak ada di manifes/DEX" % paket)
     hasil["label_dex_tepat"] = hitung_label_dex_tepat(dex, label)

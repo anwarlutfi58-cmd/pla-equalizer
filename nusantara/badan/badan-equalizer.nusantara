@@ -481,7 +481,6 @@ selesai fungsi
 fungsi pilihPreset kini berjenis angka menghasilkan angka
     buat namaPreset sama dengan terapkanPreset kini
     buat tersimpan sama dengan simpanDanTerapkan
-    ucapkan "Preset " tambah namaPreset tambah " diterapkan"
     jika tersimpan sama dengan 0
         buat berubahGagal sama dengan aturStatus ("Preset " tambah namaPreset tambah " diterapkan, tetapi gagal tersimpan")
         kembali kini tambah berubahGagal

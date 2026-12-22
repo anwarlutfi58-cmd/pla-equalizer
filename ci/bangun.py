@@ -15,13 +15,23 @@ PKCS#12, verifikator DEX, dan simulator61 terpangkas
 ditanam di bawah (MODUL_TERTANAM, sha256 isi tercatat)
 supaya pohon repo tetap 20 berkas.
 
-Mode --uji: kunci uji sementara dibuat openssl runner,
-APK diverifikasi blok v2 penuh sebelum ditulis.
+Mode --uji: kunci uji tetap RSA 2048 bit di luar repo
+(~/.pla-kunci-uji-tetap, atau folder env
+PLA_KUNCI_UJI_TETAP) dipakai ulang supaya bangun uji
+berikutnya bisa menimpa yang lama; bila belum ada,
+dibuat openssl. Di CI folder itu tidak menetap, jadi
+kunci uji CI hanya cadangan. APK diverifikasi blok v2
+penuh sebelum ditulis. Program galat yang ditolak
+penyusun atau pemeriksaan kepala keluar dengan tepat
+satu baris "Ditolak: <pesan Indonesia>" di stderr dan
+kode keluar 1, tanpa traceback dan tanpa APK keluaran;
+galat sungguhan lain (misalnya berkas sumber hilang)
+tetap terang apa adanya.
 Mode --rilis-atau-uji (jalan mundur CI Rabu): empat
 secret lengkap -> persis --rilis (kunci bersama + gerbang
 sidik resmi) dan nama keluaran TIDAK boleh berakhiran
 -uji.apk; tidak ada secret sama sekali -> persis --uji
-(kunci uji/debug sementara) dan nama keluaran WAJIB
+(kunci uji RSA 2048 bit) dan nama keluaran WAJIB
 berakhiran -uji.apk supaya tidak menyamar jadi rilis
 kunci bersama; secret sebagian -> gagal terang menyebut
 nama yang kurang saja (nilai tidak pernah dicetak).
@@ -95,9 +105,9 @@ def siapkan_kode(a):
                       'info "Versi aplikasi" nilai "%s"'
                       % a.nama_versi, kode)
     assert n >= 1, "info Versi aplikasi tidak ditemukan"
-    kode, n = re.subn(r'ucapkan "PLA Equalizer versi [^"]*"',
-                      'ucapkan "PLA Equalizer versi %s"'
-                      % a.nama_versi, kode)
+    kode, n = re.subn(r'ucapkan "[^"]* versi [^"]*"',
+                      'ucapkan "%s versi %s"'
+                      % (a.label, a.nama_versi), kode)
     assert n == 1, "ucapan versi buka tidak tepat sekali"
     return kode
 
@@ -141,18 +151,59 @@ def kepala_sumber(kode):
     # berkutip (izin dibangkitkan penyusun dengan alasan
     # tercatat); tanpa keduanya tidak ada INTERNET.
     memakai = 0
+    memakai_server = 0
     for baris in kode.splitlines():
         potong = baris.lstrip(" ")
         if potong.startswith("catatan ") or \
                 potong == "catatan":
             continue
         bersih = re.sub(r'"[^"]*"', '""', potong)
-        if re.search(r"\bambilTeks(Aman)?\b", bersih):
+        if re.search(r"\b(ambilTeks(Aman)?|kirimTeksAman|"
+                     r"ambilByteAman)\b", bersih):
             memakai = 1
-            break
+        # Kata server pilihan 10 dan 117 (sajikan katalog,
+        # nyalakan/matikan/alamat server) dan kepala izin
+        # layanan latar depan menyalakan LayananServer:
+        # manifesnya INTERNET tepat sekali dengan alasan
+        # tercatat dibangkitkan penyusun, sama kata jaringan.
+        if potong.startswith("izin layanan latar depan") or \
+                any(potong == kata_server or
+                    potong.startswith(kata_server + " ")
+                    for kata_server in ("sajikan katalog",
+                                        "nyalakan server",
+                                        "matikan server",
+                                        "alamat server")):
+            memakai_server = 1
     hasil["izin_internet_harap"] = max(
-        hasil["izin_internet"], memakai)
+        hasil["izin_internet"], memakai, memakai_server)
+    hasil["tanpa_internet"] = len(re.findall(
+        r"^tanpa internet$", kode, flags=re.M))
+    assert hasil["tanpa_internet"] <= 1, \
+        "tanpa internet dobel"
+    if hasil["tanpa_internet"]:
+        # Kata server melawan tanpa internet ditolak
+        # penyusun sendiri dengan pesan Indonesia bernomor
+        # baris; di sini hanya kepala izin internet dan
+        # kata jaringan yang ditolak lebih dulu.
+        assert hasil["izin_internet"] == 0 and memakai == 0, \
+            "tanpa internet tetapi izin internet/kata jaringan ada"
     return hasil
+
+def gerbang_dexdump(dex, nama):
+    """Dexdump resmi tanpa -j exit 0 wajib (gerbang
+    crash buka v0.8.6 di ci/periksa_apk.py, gagal-
+    tertutup). DEX penyusun tahap1 dan DEX tersimpan
+    ikut digerbang, bukan hanya APK akhir."""
+    pasang_modul()
+    import periksa_apk
+    try:
+        hasil = periksa_apk.periksa_dexdump_resmi(dex, nama)
+    except periksa_apk.Gagal as galat:
+        sys.exit("gagal terang: gerbang dexdump resmi: %s"
+                 % galat)
+    print("gerbang dexdump resmi %s: %s" % (nama, hasil),
+          flush=True)
+
 
 def tahap1(jalur_dex):
     """Benih cermin akhir menyusun penyusun gabungan akhir."""
@@ -172,6 +223,7 @@ def tahap1(jalur_dex):
     penyusun.penulis.kelas.sort(key=lambda kelas: kelas.nama)
     dex = penyusun.penulis.tulis(
         lambda penulis: susun_gabungan._isi_kode(penyusun))
+    gerbang_dexdump(dex, "DEX penyusun tahap1")
     verif = verifikasi_dex.verifikasi_dex(dex)
     if jalur_dex:
         folder = os.path.dirname(os.path.abspath(jalur_dex))
@@ -202,6 +254,7 @@ def dex_penyusun_tersimpan(jalur_dex):
     tercatat = open(pendamping).read().split()[0]
     assert tercatat == hashlib.sha256(dex).hexdigest(), \
         "sha DEX penyusun tersimpan tidak cocok"
+    gerbang_dexdump(dex, "DEX penyusun tersimpan")
     verif = verifikasi_dex.verifikasi_dex(dex)
     print("tahap1 dilewati terang: DEX penyusun tersimpan "
           "%d byte sha256 %s kelas %d metode %d pemeriksaan "
@@ -262,6 +315,7 @@ def periksa_apk_tahap2(apk, kepala):
     assert tepat <= 1, "label dobel di DEX"
     assert manifes.count(label.encode("utf-16-le")) == 0, \
         "label dobel di manifes"
+    gerbang_dexdump(dex, "classes.dex tahap2")
     verif = verifikasi_dex.verifikasi_dex(dex)
     print("tahap2 APK %d byte sha256 %s entri 4 dex %d "
           "ikon 884 label tepat sekali internet manifes %d "
@@ -321,6 +375,12 @@ def tahap2(dex_penyusun, kode, kepala,
         "sumber.nusantara": kode.encode("utf-8")})
     layar = mesin.buat_layar()
     isi = layar.medan["__isi"]
+    # Susunan tegak layar kini dibungkus ScrollView satu
+    # anak; turun ke susunan tegak di dalamnya supaya
+    # tombol Jalan dan status tetap ketemu tepat sekali.
+    if len(getattr(isi, "anak", [])) == 1 and \
+            getattr(isi.anak[0], "anak", None):
+        isi = isi.anak[0]
     tombol = [x for x in isi.anak if x.nomor == 1]
     assert len(tombol) == 1, \
         "tombol Jalan penyusun tidak tepat satu"
@@ -361,9 +421,16 @@ def susun_dengan_der(a, kode, kunci_der, sertifikat_der):
         pkcs12_der.tulis_pribadi(
             os.path.join(folder_tmp, "sertifikat.der"),
             sertifikat_der)
-        return susun_gabungan.susun_jadi_apk_dari_der(
-            kode, folder_tmp, paket=a.paket,
-            kode_versi=a.kode_versi, nama_versi=a.nama_versi)
+        try:
+            return susun_gabungan.susun_jadi_apk_dari_der(
+                kode, folder_tmp, paket=a.paket,
+                kode_versi=a.kode_versi,
+                nama_versi=a.nama_versi)
+        except ValueError as galat:
+            # Penolakan program oleh cermin: pesan
+            # Indonesianya diteruskan ke penangan
+            # Ditolak satu baris di bawah.
+            raise AssertionError(str(galat)) from None
     finally:
         pkcs12_der.shred_folder(folder_tmp)
 
@@ -388,10 +455,27 @@ def mode_uji(a, kode):
     folder_tmp = tempfile.mkdtemp(prefix="pla-uji-")
     os.chmod(folder_tmp, 0o700)
     try:
-        kunci_pem = os.path.join(folder_tmp, "kunci.pem")
-        for argumen in (
+        # Kunci uji TETAP di komputer ana (di luar repo/ZIP)
+        # supaya bangun uji berikutnya menimpa yang lama tanpa
+        # bentrok tanda tangan. Di CI folder ini tidak ada dan
+        # dibuat baru; hasil CI hanya cadangan.
+        folder_tetap = os.environ.get(
+            "PLA_KUNCI_UJI_TETAP",
+            os.path.expanduser("~/.pla-kunci-uji-tetap"))
+        kunci_tetap = os.path.join(folder_tetap, "kunci.pem")
+        sertifikat_tetap = os.path.join(
+            folder_tetap, "sertifikat.der")
+        if os.path.exists(kunci_tetap) and os.path.exists(
+                sertifikat_tetap):
+            kunci_pem = kunci_tetap
+            perintah = []
+        else:
+            os.makedirs(folder_tetap, mode=0o700, exist_ok=True)
+            kunci_pem = kunci_tetap
+            perintah = [
                 [openssl, "genrsa", "-traditional", "-out",
-                 kunci_pem, "1024"],
+                 kunci_pem, "2048"]]
+        for argumen in perintah + [
                 [openssl, "rsa", "-in", kunci_pem, "-outform",
                  "DER", "-out",
                  os.path.join(folder_tmp, "kunci.der")],
@@ -399,13 +483,18 @@ def mode_uji(a, kode):
                  kunci_pem, "-days", "3650", "-subj",
                  "/CN=Nusantara Uji", "-outform", "DER",
                  "-out",
-                 os.path.join(folder_tmp, "sertifikat.der")]):
+                 os.path.join(folder_tmp, "sertifikat.der")]]:
             subprocess.run(argumen, check=True,
                            capture_output=True)
         kunci_der = open(os.path.join(
             folder_tmp, "kunci.der"), "rb").read()
-        sertifikat_der = open(os.path.join(
-            folder_tmp, "sertifikat.der"), "rb").read()
+        if perintah:
+            import shutil
+            shutil.copyfile(os.path.join(
+                folder_tmp, "sertifikat.der"), sertifikat_tetap)
+            os.chmod(kunci_tetap, 0o600)
+            os.chmod(sertifikat_tetap, 0o600)
+        sertifikat_der = open(sertifikat_tetap, "rb").read()
     finally:
         pkcs12_der.shred_folder(folder_tmp)
     apk = susun_dengan_der(a, kode, kunci_der, sertifikat_der)
@@ -531,10 +620,10 @@ def main():
         AKAR, "hasil-ci/penyusun-nusantara.dex"))
     ap.add_argument("--sumber")
     ap.add_argument("--keluaran")
-    ap.add_argument("--paket", default="id.pla.equalizer")
-    ap.add_argument("--label", default="PLA Equalizer")
+    ap.add_argument("--paket", default="id.pla.bahasa")
+    ap.add_argument("--label", default="Nusantara")
     ap.add_argument("--kode-versi", type=int, default=10001)
-    ap.add_argument("--nama-versi", default="1.0.0")
+    ap.add_argument("--nama-versi", default="0.8.0")
     a = ap.parse_args()
     if sum((a.uji, a.rilis, a.rilis_atau_uji)) > 1:
         sys.exit("pilih salah satu --uji, --rilis, atau "
@@ -574,4 +663,21 @@ def main():
         print("CI DUA TAHAP LULUS")
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except AssertionError as galat:
+        # Penolakan program/pemeriksaan: satu baris saja,
+        # tanpa traceback; APK belum ditulis pada titik ini.
+        pesan = " ".join(str(galat).split()) or \
+            "pemeriksaan gagal"
+        print("Ditolak: " + pesan, file=sys.stderr)
+        sys.exit(1)
+    except ValueError as galat:
+        # Cermin menolak program galat dengan pesan
+        # Indonesia berawalan "galat"; ValueError lain
+        # adalah galat sungguhan dan tetap terang.
+        pesan = " ".join(str(galat).split())
+        if not pesan.startswith("galat"):
+            raise
+        print("Ditolak: " + pesan, file=sys.stderr)
+        sys.exit(1)
