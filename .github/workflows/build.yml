@@ -99,9 +99,11 @@ jobs:
           # dari v1.0.6 kode 10019 di HP Bos. Jangan kembalikan.
           # Rumus digeser lagi 2026-12-23: v1.0.8 kode
           # 10021 sudah disiapkan lokal untuk penerapan
-          # Rabu, jadi run 17 berikutnya wajib
-          # menerbitkan v1.0.9 kode 10022 dengan
-          # tambalan layar, bukan menerbitkan ulang
+          # Rabu, jadi run 17 menerbitkan v1.0.9 kode
+          # 10022 yang crash setPaneTitle saat dibuka,
+          # run 18 berikutnya wajib menerbitkan v1.0.10
+          # kode 10023 dengan emisi itu dihapus, bukan
+          # menerbitkan ulang
           # versi dan kode sama dengan isi berbeda.
           # Jangan kembalikan rumus lama.
           test "$GITHUB_RUN_NUMBER" -gt 10 || {

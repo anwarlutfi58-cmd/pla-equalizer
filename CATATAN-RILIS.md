@@ -1,9 +1,14 @@
 # Catatan Rilis PLA Equalizer
 
-Versi uji 1.0.9 (23 Desember 2026, penerapan Rabu):
+Versi uji 1.0.10 (23 Desember 2026, penerapan Rabu):
+perbaikan crash saat dibuka yang terbukti di emulator
+Android resmi: emisi View.setPaneTitle dihapus karena
+metode itu tidak ada di Android (NoSuchMethodError di
+onCreate), judul heading tetap tepat sekali. Isi lain
+sama dengan 1.0.9 di bawah.
 layar panjang kini bisa digulir sampai unsur terakhir
 karena susunan tegak setiap layar dibungkus ScrollView
-satu anak dengan paneTitle judul di wadah terluar dan
+satu anak dengan judul heading tepat sekali dan
 urutan fokus tidak berubah. Label tidak dobel: label
 klik butir preset menjadi Pilih judul sedangkan butir
 buka layar tetap Buka judul, label geser karakter dan
@@ -13,10 +18,10 @@ terdengar tepat sekali dari status tanpa Toast ulang.
 Gerbang soft-fail verifikator ART dan dexdump resmi
 tetap wajib lulus di CI, tahap1, DEX tersimpan, tahap2,
 dan periksa APK. Penyusun pohon ini sama persis dengan
-penyusun Nusantara v0.8.11. Rumus versi CI digeser
-1.0.(run-8) berkode 10005+run supaya run berikutnya
-menerbitkan 1.0.9 kode 10022, di atas 1.0.8 kode
-10021 yang disiapkan lokal untuk penerapan Rabu.
+penyusun Nusantara v0.8.12. Rumus versi CI digeser
+1.0.(run-8) berkode 10005+run supaya run 18 berikutnya
+menerbitkan 1.0.10 kode 10023, di atas 1.0.9 kode
+10022 yang crash saat dibuka dan tidak dikirim ke Bos.
 Kunci uji tetap RSA 2048 bit di luar repo untuk APK
 yang dikirim ke Bos, bukan kunci bersama PLA, tidak
 masuk PLA Store. Belum terbukti terpasang, terbuka,
