@@ -1,5 +1,17 @@
 # Catatan Rilis PLA Equalizer
 
+Versi uji 1.0.11 (23 Desember 2026, perbaikan mendesak
+sekelas Nusantara v0.8.14): emisi ikon memanggil
+BitmapDrawable(Context,Bitmap) yang tidak ada di Android
+dan crash NoSuchMethodError saat layar berikon dibuka;
+diperbaiki menjadi BitmapDrawable(Resources,Bitmap) di
+penyusun Nusantara dan cermin berpasangan, sekalian
+TextView.getText menjadi CharSequence. Gerbang periksa
+APK menolak rujukan yang tidak ada di Android itu.
+Penyusun sama persis dengan Nusantara v0.8.13. Kunci uji
+tetap RSA 2048 bit di luar repo, bukan kunci bersama
+PLA, tidak masuk PLA Store.
+
 Versi uji 1.0.10 (23 Desember 2026, penerapan Rabu):
 perbaikan crash saat dibuka yang terbukti di emulator
 Android resmi: emisi View.setPaneTitle dihapus karena
