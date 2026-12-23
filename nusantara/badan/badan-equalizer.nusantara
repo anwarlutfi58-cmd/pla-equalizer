@@ -35,14 +35,13 @@ buat jalurTinggi sama dengan 0
 buat kehangatan sama dengan 1
 buat suaraGlobal sama dengan 0
 buat statusEqualizer sama dengan "Siap. Pilih lagu atau nada contoh."
+buat labelPutar sama dengan "Putar"
+buat laguBerbunyi sama dengan 0
 layar Beranda utama
 judul "Beranda"
 bagian "Pemutar"
 tombol utama "Pilih lagu" ketika ditekan tekanPilihLagu
-tombol kedua "Putar lagu" ketika ditekan tekanPutarLagu
-tombol kedua "Jeda lagu" ketika ditekan tekanJedaLagu
-tombol kedua "Lanjut lagu" ketika ditekan tekanLanjutLagu
-tombol kedua "Berhenti lagu" ketika ditekan tekanBerhentiLagu
+tombol utama "Putar" nilai labelPutar ketika ditekan tekanPutarBerhenti
 tombol kedua "Nada contoh" ketika ditekan tekanNadaContoh
 tulisan statusEqualizer
 daftar ketika dipilih pilihMenuBeranda
@@ -115,7 +114,7 @@ selesai layar
 layar Bantuan
 judul "Bantuan"
 bagian "Pemutar"
-tulisan "Di Beranda ketuk Pilih lagu untuk mengambil lagu dari HP, lalu Putar lagu. Jeda lagu menahan lagu di tempatnya, Lanjut lagu meneruskan dari tempat itu, dan Berhenti lagu menghentikan lagu. Nada contoh memutar bunyi uji supaya perubahan karakter langsung terdengar tanpa lagu."
+tulisan "Di Beranda ketuk Pilih lagu untuk mengambil lagu dari HP, lalu ketuk Putar. Saat lagu berbunyi tombol yang sama berubah menjadi Berhenti, ketuk lagi untuk menghentikan. Nada contoh memutar bunyi uji supaya perubahan karakter langsung terdengar tanpa lagu."
 bagian "Karakter bunyi"
 tulisan "Layar Equalizer berisi lima belas geser karakter dari 31 hertz sampai 16000 hertz. Geser ini mengubah warna bunyi tiap daerah frekuensi, bukan kerasnya. Nilai nol berarti daerah itu apa adanya, nilai tambah membuat daerah itu lebih menonjol, nilai kurang membuat daerah itu lebih mundur. Karakter 44 hertz adalah bass yang panjang, lembut, dan bergetar. Naikkan sedikit saja supaya bass terasa hangat dan tidak menutup vokal. Daerah atas yang terlalu tinggi membuat bunyi kasar, jadi naikkan perlahan sambil mendengarkan."
 bagian "Volume saluran"
@@ -291,25 +290,19 @@ fungsi tekanPilihLagu kini berjenis angka menghasilkan angka
     buat berubah sama dengan aturStatus "Pilih lagu dari berkas di HP"
     kembali kini tambah berubah
 selesai fungsi
-fungsi tekanPutarLagu kini berjenis angka menghasilkan angka
+fungsi tekanPutarBerhenti kini berjenis angka menghasilkan angka
+    jika laguBerbunyi sama dengan 1
+        berhenti lagu
+        ubah laguBerbunyi sama dengan 0
+        ubah labelPutar sama dengan "Putar"
+        buat berubah sama dengan aturStatus "Lagu dihentikan"
+        kembali kini tambah berubah
+    selesai jika
     putar lagu
-    buat berubah sama dengan aturStatus "Lagu diputar"
-    kembali kini tambah berubah
-selesai fungsi
-fungsi tekanJedaLagu kini berjenis angka menghasilkan angka
-    jeda lagu
-    buat berubah sama dengan aturStatus "Lagu dijeda"
-    kembali kini tambah berubah
-selesai fungsi
-fungsi tekanLanjutLagu kini berjenis angka menghasilkan angka
-    lanjut lagu
-    buat berubah sama dengan aturStatus "Lagu dilanjutkan"
-    kembali kini tambah berubah
-selesai fungsi
-fungsi tekanBerhentiLagu kini berjenis angka menghasilkan angka
-    berhenti lagu
-    buat berubah sama dengan aturStatus "Lagu dihentikan"
-    kembali kini tambah berubah
+    ubah laguBerbunyi sama dengan 1
+    ubah labelPutar sama dengan "Berhenti"
+    buat berubahDua sama dengan aturStatus "Lagu diputar"
+    kembali kini tambah berubahDua
 selesai fungsi
 fungsi tekanNadaContoh kini berjenis angka menghasilkan angka
     putar nada contoh

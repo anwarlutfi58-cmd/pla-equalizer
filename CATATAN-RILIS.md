@@ -1,5 +1,19 @@
 # Catatan Rilis PLA Equalizer
 
+Versi uji 1.0.12 (23 Desember 2026, perbaikan mendesak
+uji Bos): Beranda kini satu tombol Putar yang berubah
+menjadi Berhenti saat lagu berbunyi, tombol Jeda, Lanjut,
+dan Berhenti terpisah dihapus. Bahasa Nusantara mendapat
+tombol nilai terikat (tombol "Putar" nilai labelPutar)
+di penyusun dan cermin berpasangan, label diperbarui
+sesudah penangan dan terbaca tepat sekali. Crash saat
+Putar: bacaPengaturanEq yang dulu jalan di utas UI
+tanpa penangkap dipindah ke utas audio di bawah
+catch-all jalankanAudio, konteks diambil di awal
+Putar, jadi kegagalan pertama tidak membunuh proses. Kunci uji
+tetap RSA 2048 bit di luar repo, bukan kunci bersama
+PLA, tidak masuk PLA Store.
+
 Versi uji 1.0.11 (23 Desember 2026, perbaikan mendesak
 sekelas Nusantara v0.8.14): emisi ikon memanggil
 BitmapDrawable(Context,Bitmap) yang tidak ada di Android
