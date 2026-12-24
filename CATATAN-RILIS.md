@@ -1,5 +1,19 @@
 # Catatan Rilis PLA Equalizer
 
+Versi uji 1.0.14 (24 Desember 2026, perbaikan pemilih
+berkas dari uji Bos): pemilih berkas v1.0.13 crash saat
+diketuk. Seluruh jalur pilih lagu kini dalam penangkap
+galat, penanda tahap memilih lagu dicatat sebelum
+pemilih dibuka, izin baca berkas diminta pada intent,
+dan bila pemilih dokumen ditolak HP ada cadangan
+pemilih isi audio yang kegagalannya diumumkan terang
+tanpa aplikasi keluar. Hasil pilihan ditangkap galatnya
+dan izin menetap hanya diambil bila HP memberikannya.
+Perkerasan Putar v1.0.13 tetap utuh. Kunci uji tetap
+RSA 2048 bit di luar repo, bukan kunci bersama PLA,
+tidak masuk PLA Store. Belum terbukti pemilih, Putar,
+dan TalkBack di Galaxy A06, menunggu uji Bos.
+
 Versi uji 1.0.13 (24 Desember 2026, perbaikan crash
 Putar dari uji Bos): jalur Putar diperkeras di penyusun
 Nusantara dan cermin berpasangan. Kegagalan apa pun di
