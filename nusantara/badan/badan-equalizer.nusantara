@@ -292,22 +292,36 @@ fungsi tekanPilihLagu kini berjenis angka menghasilkan angka
 selesai fungsi
 fungsi tekanPutarBerhenti kini berjenis angka menghasilkan angka
     jika laguBerbunyi sama dengan 1
-        berhenti lagu
+        buat hasilBerhenti sama dengan berhenti lagu
         ubah laguBerbunyi sama dengan 0
         ubah labelPutar sama dengan "Putar"
-        buat berubah sama dengan aturStatus "Lagu dihentikan"
-        kembali kini tambah berubah
+        jika hasilBerhenti sama dengan 1
+            buat berubah sama dengan aturStatus "Lagu dihentikan"
+            kembali kini tambah berubah
+        selesai jika
+        buat berubahKosong sama dengan aturStatus "Tidak ada lagu yang berbunyi"
+        kembali kini tambah berubahKosong
     selesai jika
-    putar lagu
-    ubah laguBerbunyi sama dengan 1
-    ubah labelPutar sama dengan "Berhenti"
-    buat berubahDua sama dengan aturStatus "Lagu diputar"
-    kembali kini tambah berubahDua
+    buat hasilPutar sama dengan putar lagu
+    jika hasilPutar sama dengan 1
+        ubah laguBerbunyi sama dengan 1
+        ubah labelPutar sama dengan "Berhenti"
+        buat berubahDua sama dengan aturStatus "Lagu diputar"
+        kembali kini tambah berubahDua
+    selesai jika
+    ubah laguBerbunyi sama dengan 0
+    ubah labelPutar sama dengan "Putar"
+    buat berubahGagal sama dengan aturStatus "Lagu belum bisa diputar"
+    kembali kini tambah berubahGagal
 selesai fungsi
 fungsi tekanNadaContoh kini berjenis angka menghasilkan angka
-    putar nada contoh
-    buat berubah sama dengan aturStatus "Nada contoh diputar"
-    kembali kini tambah berubah
+    buat hasilNada sama dengan putar nada contoh
+    jika hasilNada sama dengan 1
+        buat berubah sama dengan aturStatus "Nada contoh diputar"
+        kembali kini tambah berubah
+    selesai jika
+    buat berubahGagal sama dengan aturStatus "Nada contoh belum bisa diputar"
+    kembali kini tambah berubahGagal
 selesai fungsi
 fungsi karakterBerubah kini berjenis angka menghasilkan angka
     buat tersimpan sama dengan simpanDanTerapkan

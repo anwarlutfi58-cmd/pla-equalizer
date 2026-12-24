@@ -1,5 +1,24 @@
 # Catatan Rilis PLA Equalizer
 
+Versi uji 1.0.13 (24 Desember 2026, perbaikan crash
+Putar dari uji Bos): jalur Putar diperkeras di penyusun
+Nusantara dan cermin berpasangan. Kegagalan apa pun di
+utas UI maupun utas audio kini ditangkap, dicatat, dan
+diumumkan terang tanpa aplikasi keluar; penanda tahap
+terakhir dan catatan crash tersimpan di berkas internal
+dan diumumkan sekali pada pembukaan berikutnya supaya
+titik berhenti berikutnya terbukti, bukan ditebak.
+Laju contoh, saluran, dan ukuran penyangga dijepit ke
+rentang aman, keadaan AudioTrack wajib terinisialisasi
+sebelum berbunyi, perubahan format keluaran dibaca,
+dan decoder perangkat lunak Android dipilih lebih dulu
+bila tersedia untuk lagu itu sebelum cadangan decoder
+perangkat. Label satu tombol Putar/Berhenti kini jujur:
+berubah hanya bila putaran benar-benar mulai atau
+berhenti. Kunci uji tetap RSA 2048 bit di luar repo,
+bukan kunci bersama PLA, tidak masuk PLA Store.
+Penyusun sama persis dengan Nusantara v0.8.17.
+
 Versi uji 1.0.12 (23 Desember 2026, perbaikan mendesak
 uji Bos): Beranda kini satu tombol Putar yang berubah
 menjadi Berhenti saat lagu berbunyi, tombol Jeda, Lanjut,
