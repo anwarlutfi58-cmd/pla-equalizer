@@ -1,5 +1,50 @@
 # Catatan Rilis PLA Equalizer
 
+Versi uji 1.0.19 (25 Desember 2026, perbaikan akar
+terbukti emulator dari uji Bos): akar crash Pilih lagu
+sejak v1.0.13 bukan intent dan bukan diagnostik.
+buatDecoder mengembalikan MediaCodec tetapi emisi
+kembalinya memakai return kategori 1 (0x0F) di dua
+titik, seharusnya return-object (0x11), jadi ART
+menolak seluruh kelas RuntimeFrasa dengan VerifyError
+saat pertama disentuh: Pilih lagu, Nada contoh, dan
+onPause semuanya keluar sebelum pemilih sempat jalan.
+v1.0.12 bisa memilih karena decoder lunak itu belum
+ada. Diperbaiki berpasangan di penyusun umum5
+(jnKembali 0 1) dan cermin susun_gabungan
+(kembali objek) kedua repo. Audit seluruh DEX juga
+menemukan akses private lintas kelas yang pasti
+IllegalAccessError: konteks dan umumkan dari layar
+penerima hasil, jalankanAudio, keadaanAudio, dan
+mintaBerhenti dari RfUtasAudio; kelimanya kini public
+static di penyusun dan cermin. Kembali jatuh-tembus
+fungsi hasil byte di cermin juga diperbaiki menjadi
+return-object sama penyusun, 137 titik kelas cacat
+yang sama di DEX penyusun. Gerbang periksa_apk kedua
+repo kini menolak return berkategori salah terhadap
+proto dan akses anggota private lintas kelas, dan
+terbukti menolak APK v1.0.18 lama. Badan terpisah
+pemilih, pemutar, dan equalizer/crossover tidak
+diubah. Aturan bahasa 0.9 tidak berubah, label tepat
+sekali, satu tombol Putar/Berhenti utuh. Kunci uji
+tetap RSA 2048 bit di luar repo, bukan kunci bersama
+PLA, tidak masuk PLA Store. Bukti ketuk emulator resmi
+Android 14 x86_64 pada APK akhir persis ini: pasang
+dan buka Beranda, Pilih lagu membuka pemilih berkas
+tanpa FATAL, lagu contoh dipilih dan kembali ke
+Beranda, Putar mengubah tombol yang sama menjadi
+Berhenti dengan status Lagu diputar dan utas
+MediaCodec hidup, Berhenti mengembalikan Putar,
+Nada contoh berstatus Nada contoh diputar, dan
+menu Equalizer, Crossover, Preset, Pengaturan,
+Bantuan semuanya terbuka dan kembali, pid tetap
+sama, logcat tanpa FATAL EXCEPTION, VerifyError,
+IllegalAccessError, atau NoSuchMethod/FieldError.
+Emulator tanpa audio jadi bunyi tidak didengar di
+sini; belum terbukti di Galaxy A06, menunggu vonis
+Bos.
+
+
 Versi uji 1.0.18 (25 Desember 2026, perbaikan regresi
 dari uji Bos): v1.0.12 bisa memilih lagu lalu crash
 saat Putar; sejak v1.0.13 memilih lagu justru crash
