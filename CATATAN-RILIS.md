@@ -1,5 +1,42 @@
 # Catatan Rilis PLA Equalizer
 
+Versi uji 1.0.20 (25 Desember 2026, perbaikan dari
+uji Bos): Bos melaporkan lagu mati sesudah keluar
+menu Equalizer/Crossover/Preset, sedangkan status
+tetap membacakan sedang diputar. Akarnya bukan
+koefisien, volume, atau DSP: penyusun membuat tiap
+layar Activity sendiri dan onDestroy semua layar
+memanggil berhentiLagu, jadi menutup menu membunuh
+lagu Beranda, sedangkan status dan label badan tidak
+disentuh runtime sehingga tetap Lagu diputar dan
+Berhenti. Kini berhentiLagu di onDestroy hanya dari
+layar utama Beranda, layar menu hanya tutupSemua.
+Tiap layar mendapat onResume yang menyegarkan
+konteks RuntimeFrasa lewat pasangKonteks dan konteks
+PustakaBerkas ke layar yang di depan, supaya konteks
+tidak menunjuk Activity menu yang sudah finish dan
+pemeriksaan isFinishing di tungguJeda tidak membunuh
+utas audio. Diperbaiki berpasangan penyusun umum5
+dan cermin susun_gabungan kedua repo; cermin satu
+Activity mendapat onResume setara dan komentar
+penanda akar. Gerbang periksa_apk kedua repo kini
+menolak onDestroy layar bukan peluncur yang
+memanggil berhentiLagu, mewajibkan berhentiLagu di
+onDestroy peluncur bila runtime audio ada, dan
+mewajibkan onResume pasangKonteks tiap Activity;
+terbukti menolak APK v1.0.19 lama. Audit DEX akhir:
+berhentiLagu hanya di onDestroy LayarBeranda,
+onResume pasangKonteks di keenam layar. Bootstrap
+gen1 sama gen2 byte-identik. Badan terpisah pemilih,
+pemutar, dan equalizer/crossover tidak diubah.
+Aturan bahasa 0.9 tidak berubah, label tepat sekali,
+satu tombol Putar/Berhenti utuh. Kunci uji tetap
+RSA 2048 bit di luar repo, bukan kunci bersama PLA,
+tidak masuk PLA Store. Bukti ketuk emulator urutan
+baru, Putar lalu buka dan kembali tiap menu selagi
+berbunyi, menyusul; bunyi sesudah keluar menu belum
+terbukti di Galaxy A06, menunggu vonis Bos.
+
 Versi uji 1.0.19 (25 Desember 2026, perbaikan akar
 terbukti emulator dari uji Bos): akar crash Pilih lagu
 sejak v1.0.13 bukan intent dan bukan diagnostik.
