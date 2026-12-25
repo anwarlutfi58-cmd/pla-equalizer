@@ -159,3 +159,17 @@ dibangun lokal kunci uji tetap RSA 2048 bit dan
 dikirim terpisah dari ZIP sumber; APK CI jangan
 dikirim. Belum terbukti terpasang, terbuka, berbunyi,
 dan terbaca rapi dengan TalkBack di HP Galaxy A06.
+
+Perbaikan pemilih berkas kedua, 25 Desember 2026: Bos
+melaporkan v1.0.14 masih error ketika memilih lagu.
+Intent pemilih dikembalikan ke bentuk terbukti v1.0.12
+(OPEN_DOCUMENT dan cadangan GET_CONTENT tanpa addFlags
+izin URI pada intent permintaan; flag izin hanya dibaca
+dari intent hasil). Izin persisten hanya diambil dengan
+flag baca yang benar-benar diberikan dan ditawarkan
+persisten. Kegagalan membuka pemilih dan kegagalan hasil
+pilihan kini dicatat dan diumumkan dengan nama galat
+persisnya, tidak diam dan tidak keluar aplikasi.
+Penyusun dan cermin berpasangan di kedua repo.
+Equalizer v1.0.15 uji menunggu uji Bos di Galaxy A06;
+belum disebut terbukti sebelum vonis Bos.
