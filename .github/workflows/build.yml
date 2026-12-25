@@ -110,10 +110,17 @@ jobs:
           # menerbitkan ulang
           # versi dan kode sama dengan isi berbeda.
           # Jangan kembalikan rumus lama.
+          # Rumus digeser lagi 2026-12-25: run 26 gagal
+          # di gerbang pohon karena berkas badan lama
+          # belum terhapus dari pohon repo sesudah badan
+          # terpisah per bagian, belum menerbitkan APK
+          # apa pun, jadi run 27 wajib menerbitkan
+          # v1.0.18 kode 10031 yang sama dengan APK uji
+          # lokal, bukan melompat ke v1.0.19.
           test "$GITHUB_RUN_NUMBER" -gt 10 || {
-            echo "rumus versi 1.0.(run-8) tidak sah untuk run $GITHUB_RUN_NUMBER"
+            echo "rumus versi 1.0.(run-9) tidak sah untuk run $GITHUB_RUN_NUMBER"
             exit 1; }
-          VERSI="1.0.$((GITHUB_RUN_NUMBER - 8))"
+          VERSI="1.0.$((GITHUB_RUN_NUMBER - 9))"
           echo "VERSI_APK=$VERSI" >> "$GITHUB_ENV"
           python3 ci/bangun.py --dua-tahap --uji \
             --pakai-dex-penyusun \
@@ -121,7 +128,7 @@ jobs:
             --sumber "$SUMBER" \
             --keluaran "PLA-Equalizer-v$VERSI-uji.apk" \
             --paket id.pla.equalizer --label "PLA Equalizer" \
-            --kode-versi $((10005 + GITHUB_RUN_NUMBER)) \
+            --kode-versi $((10004 + GITHUB_RUN_NUMBER)) \
             --nama-versi "$VERSI"
 
       - name: Periksa APK uji (pemeriksa mandiri tanpa JDK)
@@ -198,7 +205,7 @@ jobs:
         run: |
           set -euo pipefail
           # MULAI-LOGIKA-SECRET
-          VERSI="1.0.$((GITHUB_RUN_NUMBER - 8))"
+          VERSI="1.0.$((GITHUB_RUN_NUMBER - 9))"
           ADA=0
           KURANG=""
           for NAMA in PLA_KEYSTORE_BASE64 \
@@ -253,7 +260,7 @@ jobs:
             --sumber "$SUMBER" \
             --keluaran "$ASET_APK" \
             --paket id.pla.equalizer --label "PLA Equalizer" \
-            --kode-versi $((10005 + GITHUB_RUN_NUMBER)) \
+            --kode-versi $((10004 + GITHUB_RUN_NUMBER)) \
             --nama-versi "$VERSI_APK"
 
       - name: Periksa APK rilis (sidik resmi hanya untuk kunci bersama)
