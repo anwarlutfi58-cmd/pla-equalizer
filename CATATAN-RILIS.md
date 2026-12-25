@@ -1,6 +1,6 @@
 # Catatan Rilis PLA Equalizer
 
-Versi uji 1.0.16 (25 Desember 2026, perbaikan hasil
+Versi uji 1.0.17 (25 Desember 2026, perbaikan hasil
 pemilih dari uji Bos): v1.0.14 dan v1.0.15 masih error
 ketika memilih lagu. Audit DEX menemukan hasil pilihan
 bisa gagal diam-diam: konteks tidak disegarkan dari
@@ -22,7 +22,7 @@ Versi uji 1.0.15 (25 Desember 2026): intent pemilih
 dikembalikan ke bentuk v1.0.12 tanpa addFlags, izin
 menetap dimasker dari flag hasil, galat pemilih dan
 hasil diumumkan dengan nama galat persisnya. Masih
-error memilih lagu di HP Bos, digantikan v1.0.16.
+error memilih lagu di HP Bos, digantikan v1.0.17.
 
 Versi uji 1.0.14 (24 Desember 2026, perbaikan pemilih
 berkas dari uji Bos): pemilih berkas v1.0.13 crash saat
