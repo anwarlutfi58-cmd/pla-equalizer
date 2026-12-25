@@ -1,0 +1,55 @@
+catatan Badan equalizer susunan Manager dalam Bahasa
+catatan Nusantara. Layar pertama langsung pemutar dan
+catatan menu. Pita adalah karakter bunyi, bukan keras
+catatan tiap pita. Keras hanya volume kiri kanan dan
+catatan volume jalur crossover. Pengaturan tersimpan
+catatan otomatis ke berkas dan dimuat saat dibuka.
+catatan Label tiap layar tepat sekali.
+nama aplikasi "PLA Equalizer"
+versi aplikasi "1.0.0"
+paket aplikasi "id.pla.equalizer"
+kode versi aplikasi 10000
+sdk minimal aplikasi 24
+sdk target aplikasi 34
+buat karakter31 sama dengan 0
+buat karakter44 sama dengan 0
+buat karakter60 sama dengan 0
+buat karakter100 sama dengan 0
+buat karakter160 sama dengan 0
+buat karakter250 sama dengan 0
+buat karakter400 sama dengan 0
+buat karakter630 sama dengan 0
+buat karakter1000 sama dengan 0
+buat karakter1600 sama dengan 0
+buat karakter2500 sama dengan 0
+buat karakter4000 sama dengan 0
+buat karakter6300 sama dengan 0
+buat karakter10000 sama dengan 0
+buat karakter16000 sama dengan 0
+buat volumeKiri sama dengan 100
+buat volumeKanan sama dengan 100
+buat perSaluran sama dengan 0
+buat jalurRendah sama dengan 0
+buat jalurTengah sama dengan 0
+buat jalurTinggi sama dengan 0
+buat kehangatan sama dengan 1
+buat suaraGlobal sama dengan 0
+buat statusEqualizer sama dengan "Siap. Pilih lagu atau nada contoh."
+buat labelPutar sama dengan "Putar"
+buat laguBerbunyi sama dengan 0
+layar Beranda utama
+judul "Beranda"
+bagian "Pemutar"
+tombol utama "Pilih lagu" ketika ditekan tekanPilihLagu
+tombol utama "Putar" nilai labelPutar ketika ditekan tekanPutarBerhenti
+tombol kedua "Nada contoh" ketika ditekan tekanNadaContoh
+tulisan statusEqualizer
+daftar ketika dipilih pilihMenuBeranda
+butir "Equalizer" keterangan "Karakter bunyi lima belas pita" buka Equalizer
+butir "Crossover" keterangan "Volume jalur rendah tengah tinggi" buka Crossover
+butir "Preset" keterangan "Racikan karakter siap pakai" buka Preset
+butir "Pengaturan" keterangan "Kehangatan dan suara semua aplikasi" buka Pengaturan
+butir "Bantuan" keterangan "Cara memakai" buka Bantuan
+selesai daftar
+animasi hormati pengaturan
+selesai layar

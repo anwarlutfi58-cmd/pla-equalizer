@@ -1,0 +1,78 @@
+layar Equalizer
+judul "Equalizer"
+bagian "Karakter bunyi"
+geser "Karakter 31 hertz" nilai karakter31 minimal -12 maksimal 12 ketika berubah karakterBerubah
+geser "Karakter 44 hertz" nilai karakter44 minimal -12 maksimal 12 ketika berubah karakterBerubah
+geser "Karakter 60 hertz" nilai karakter60 minimal -12 maksimal 12 ketika berubah karakterBerubah
+geser "Karakter 100 hertz" nilai karakter100 minimal -12 maksimal 12 ketika berubah karakterBerubah
+geser "Karakter 160 hertz" nilai karakter160 minimal -12 maksimal 12 ketika berubah karakterBerubah
+geser "Karakter 250 hertz" nilai karakter250 minimal -12 maksimal 12 ketika berubah karakterBerubah
+geser "Karakter 400 hertz" nilai karakter400 minimal -12 maksimal 12 ketika berubah karakterBerubah
+geser "Karakter 630 hertz" nilai karakter630 minimal -12 maksimal 12 ketika berubah karakterBerubah
+geser "Karakter 1000 hertz" nilai karakter1000 minimal -12 maksimal 12 ketika berubah karakterBerubah
+geser "Karakter 1600 hertz" nilai karakter1600 minimal -12 maksimal 12 ketika berubah karakterBerubah
+geser "Karakter 2500 hertz" nilai karakter2500 minimal -12 maksimal 12 ketika berubah karakterBerubah
+geser "Karakter 4000 hertz" nilai karakter4000 minimal -12 maksimal 12 ketika berubah karakterBerubah
+geser "Karakter 6300 hertz" nilai karakter6300 minimal -12 maksimal 12 ketika berubah karakterBerubah
+geser "Karakter 10000 hertz" nilai karakter10000 minimal -12 maksimal 12 ketika berubah karakterBerubah
+geser "Karakter 16000 hertz" nilai karakter16000 minimal -12 maksimal 12 ketika berubah karakterBerubah
+bagian "Volume saluran"
+geser "Volume kiri" nilai volumeKiri minimal 0 maksimal 100 ketika berubah volumeKiriBerubah
+geser "Volume kanan" nilai volumeKanan minimal 0 maksimal 100 ketika berubah volumeKananBerubah
+centang "Kontrol per saluran" tidak tercentang ketika berubah ubahPerSaluran
+tulisan statusEqualizer
+tombol kedua "Kembali" tutup layar
+animasi hormati pengaturan
+selesai layar
+layar Crossover
+judul "Crossover"
+tulisan "Atur keras tiap jalur bunyi."
+geser "Volume jalur rendah" nilai jalurRendah minimal -12 maksimal 12 ketika berubah jalurBerubah
+geser "Volume jalur tengah" nilai jalurTengah minimal -12 maksimal 12 ketika berubah jalurBerubah
+geser "Volume jalur tinggi" nilai jalurTinggi minimal -12 maksimal 12 ketika berubah jalurBerubah
+tulisan statusEqualizer
+tombol kedua "Kembali" tutup layar
+animasi hormati pengaturan
+selesai layar
+layar Preset
+judul "Preset"
+daftar ketika dipilih pilihPreset
+butir "Rata" keterangan "Semua karakter nol"
+butir "Bass hangat" keterangan "Bass panjang lembut bergetar"
+butir "Jernih" keterangan "Atas terang tidak kasar"
+butir "Dangdut lembut" keterangan "Bass dan vokal menonjol lembut"
+selesai daftar
+tulisan statusEqualizer
+tombol kedua "Kembali" tutup layar
+animasi hormati pengaturan
+selesai layar
+layar Pengaturan
+judul "Pengaturan"
+centang "Kehangatan analog" tercentang ketika berubah ubahKehangatan
+centang "Suara semua aplikasi" tidak tercentang ketika berubah ubahSuaraGlobal
+tulisan "Pengaturan tersimpan otomatis."
+tombol kedua "Atur ulang bunyi" tanya "Atur ulang bunyi?" pesan "Karakter dan jalur kembali nol, volume kembali penuh." ya "Atur ulang" ketika ditekan aturUlangBunyi tidak "Batal" ketika ditekan batalAturUlang
+tulisan statusEqualizer
+tombol kedua "Kembali" tutup layar
+animasi hormati pengaturan
+selesai layar
+layar Bantuan
+judul "Bantuan"
+bagian "Pemutar"
+tulisan "Di Beranda ketuk Pilih lagu untuk mengambil lagu dari HP, lalu ketuk Putar. Saat lagu berbunyi tombol yang sama berubah menjadi Berhenti, ketuk lagi untuk menghentikan. Nada contoh memutar bunyi uji supaya perubahan karakter langsung terdengar tanpa lagu."
+bagian "Karakter bunyi"
+tulisan "Layar Equalizer berisi lima belas geser karakter dari 31 hertz sampai 16000 hertz. Geser ini mengubah warna bunyi tiap daerah frekuensi, bukan kerasnya. Nilai nol berarti daerah itu apa adanya, nilai tambah membuat daerah itu lebih menonjol, nilai kurang membuat daerah itu lebih mundur. Karakter 44 hertz adalah bass yang panjang, lembut, dan bergetar. Naikkan sedikit saja supaya bass terasa hangat dan tidak menutup vokal. Daerah atas yang terlalu tinggi membuat bunyi kasar, jadi naikkan perlahan sambil mendengarkan."
+bagian "Volume saluran"
+tulisan "Volume kiri mengatur keras saluran kiri dan Volume kanan mengatur keras saluran kanan. Bila Kontrol per saluran mati, keduanya bergerak bersama sebagai satu volume. Bila Kontrol per saluran hidup, kiri dan kanan bisa diatur sendiri-sendiri, misalnya untuk menyeimbangkan telinga atau pengeras suara yang tidak sama keras."
+bagian "Crossover"
+tulisan "Layar Crossover membagi bunyi menjadi jalur rendah, jalur tengah, dan jalur tinggi. Di sinilah keras tiap jalur diatur. Jalur rendah memuat bass, jalur tengah memuat vokal dan bunyi utama, jalur tinggi memuat desis dan kilau bunyi. Menurunkan jalur yang terlalu menonjol sering lebih bersih daripada menaikkan jalur lain."
+bagian "Preset"
+tulisan "Preset adalah racikan karakter siap pakai. Rata mengembalikan semua karakter ke nol. Bass hangat menaikkan bass bawah dengan lembut dan memundurkan sedikit daerah 250 hertz supaya tidak berdengung. Jernih menaikkan daerah atas dengan lembut supaya bunyi terang. Dangdut lembut menaikkan bass dan daerah vokal dengan lembut. Sesudah memilih preset, geser karakter tetap bisa diubah sendiri."
+bagian "Suara semua aplikasi"
+tulisan "Di Pengaturan, Kehangatan analog membuat bunyi terasa hangat dan lembut seperti perangkat analog, dengan bass dalam dan bunyi atas yang tidak kasar. Suara semua aplikasi menerapkan pengaturan ini ke bunyi aplikasi lain juga. Bila mati, pengaturan hanya berlaku untuk lagu dan nada contoh di aplikasi ini."
+bagian "Tersimpan otomatis"
+tulisan "Semua perubahan tersimpan otomatis ke berkas di HP dan dimuat lagi saat aplikasi dibuka. Tidak perlu tombol simpan dan tidak perlu internet."
+info "Versi aplikasi" nilai "1.0.0"
+tombol kedua "Mengerti" tutup layar
+animasi hormati pengaturan
+selesai layar

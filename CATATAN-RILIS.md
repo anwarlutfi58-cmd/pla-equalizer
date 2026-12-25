@@ -1,5 +1,48 @@
 # Catatan Rilis PLA Equalizer
 
+Versi uji 1.0.18 (25 Desember 2026, perbaikan regresi
+dari uji Bos): v1.0.12 bisa memilih lagu lalu crash
+saat Putar; sejak v1.0.13 memilih lagu justru crash
+dan nada contoh juga langsung keluar. Audit banding
+persis menemukan satu-satunya perubahan jalur pemilih
+v1.0.12 ke v1.0.13 adalah diagnostik baru
+(pasangPenangkapCrash dan umumkanCatatanCrash di
+pilihLagu, tandaiTahap/catatCrash di utas audio dan
+buatTrek, handler global yang memanggil catatCrash
+lalu killProcess), sedangkan intent dan DSP sama.
+v1.0.14 sampai v1.0.17 menambah tandaiTahap,
+catatCrash, cadangan GET_CONTENT, dan addFlags di
+jalur pemilih. Kini perilaku pemilih kembali persis
+v1.0.12: satu intent OPEN_DOCUMENT tanpa addFlags,
+tanpa cadangan, umumkan Pilih berkas lagu. Semua
+panggilan diagnostik dicabut dari jalur pilih lagu,
+hasil pilihan, Putar, nada contoh, utas audio,
+buatTrek, dan pembaca berkas; handler global tidak
+lagi dipasang, tidak memanggil catatCrash, dan tidak
+ada killProcess. Perkerasan Putar v1.0.13 yang tidak
+menyentuh pemilih dijaga: decoder perangkat lunak
+lebih dulu, jepit laju/saluran/penyangga, keadaan
+AudioTrack, format keluaran, keadaan menutup.
+Catch-all di Pilih lagu, Nada contoh, Putar, dan
+utas audio mengumumkan nama galat persisnya tanpa
+aplikasi keluar. Konteks hasil pilihan dipasang
+sungguhan dari layar penerima hasil dan tidak
+ditimpa salinan lama; lagu disimpan dulu baru
+diumumkan. Badan aplikasi terpisah per bagian di
+nusantara/bagian (kepala-beranda, layar dan fungsi
+equalizer/crossover, pengaturan-utama, pemilih-lagu,
+pemutar) digabung ci/bangun.py urut nama berkas;
+gabungannya persis badan lama. Penyusun belum
+mendukung impor antar berkas, jadi pemisahan
+penyusun masih modul runtime terpisah jelas di dalam
+penyusun-umum5 dan cerminnya, bukan berkas penyusun
+terpisah. Aturan bahasa 0.9 tidak berubah, label
+tepat sekali, satu tombol Putar/Berhenti utuh.
+Kunci uji tetap RSA 2048 bit di luar repo, bukan
+kunci bersama PLA, tidak masuk PLA Store. Belum
+terbukti di Galaxy A06 dan emulator, menunggu uji
+Bos.
+
 Versi uji 1.0.17 (25 Desember 2026, perbaikan hasil
 pemilih dari uji Bos): v1.0.14 dan v1.0.15 masih error
 ketika memilih lagu. Audit DEX menemukan hasil pilihan

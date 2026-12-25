@@ -1,0 +1,193 @@
+fungsi karakterBerubah kini berjenis angka menghasilkan angka
+    buat tersimpan sama dengan simpanDanTerapkan
+    jika tersimpan sama dengan 0
+        buat berubahGagal sama dengan aturStatus "Karakter berubah, tetapi gagal tersimpan"
+        kembali kini tambah berubahGagal
+    selesai jika
+    buat berubah sama dengan aturStatus ("Karakter " tambah angkaKeTeks kini tambah " desibel tersimpan")
+    kembali kini tambah berubah
+selesai fungsi
+fungsi jalurBerubah kini berjenis angka menghasilkan angka
+    buat tersimpan sama dengan simpanDanTerapkan
+    jika tersimpan sama dengan 0
+        buat berubahGagal sama dengan aturStatus "Volume jalur berubah, tetapi gagal tersimpan"
+        kembali kini tambah berubahGagal
+    selesai jika
+    buat berubah sama dengan aturStatus ("Volume jalur " tambah angkaKeTeks kini tambah " desibel tersimpan")
+    kembali kini tambah berubah
+selesai fungsi
+fungsi volumeKiriBerubah kini berjenis angka menghasilkan angka
+    jika perSaluran sama dengan 0
+        ubah volumeKanan sama dengan volumeKiri
+    selesai jika
+    buat tersimpan sama dengan simpanDanTerapkan
+    jika tersimpan sama dengan 0
+        buat berubahGagal sama dengan aturStatus "Volume kiri berubah, tetapi gagal tersimpan"
+        kembali kini tambah berubahGagal
+    selesai jika
+    buat berubah sama dengan aturStatus ("Volume kiri " tambah angkaKeTeks volumeKiri tambah " tersimpan")
+    kembali kini tambah berubah
+selesai fungsi
+fungsi volumeKananBerubah kini berjenis angka menghasilkan angka
+    jika perSaluran sama dengan 0
+        ubah volumeKiri sama dengan volumeKanan
+    selesai jika
+    buat tersimpan sama dengan simpanDanTerapkan
+    jika tersimpan sama dengan 0
+        buat berubahGagal sama dengan aturStatus "Volume kanan berubah, tetapi gagal tersimpan"
+        kembali kini tambah berubahGagal
+    selesai jika
+    buat berubah sama dengan aturStatus ("Volume kanan " tambah angkaKeTeks volumeKanan tambah " tersimpan")
+    kembali kini tambah berubah
+selesai fungsi
+fungsi ubahPerSaluran kini berjenis angka menghasilkan angka
+    ubah perSaluran sama dengan kini
+    jika kini sama dengan 0
+        ubah volumeKanan sama dengan volumeKiri
+    selesai jika
+    buat tersimpan sama dengan simpanDanTerapkan
+    jika tersimpan sama dengan 0
+        buat berubahGagal sama dengan aturStatus "Kontrol per saluran berubah, tetapi gagal tersimpan"
+        kembali kini tambah berubahGagal
+    selesai jika
+    jika kini sama dengan 1
+        buat berubah sama dengan aturStatus "Kontrol per saluran hidup. Kiri dan kanan sendiri-sendiri."
+        kembali kini tambah berubah
+    selesai jika
+    buat berubahDua sama dengan aturStatus "Kontrol per saluran mati. Volume kiri dan kanan bersama."
+    kembali kini tambah berubahDua
+selesai fungsi
+fungsi ubahKehangatan kini berjenis angka menghasilkan angka
+    ubah kehangatan sama dengan kini
+    buat tersimpan sama dengan simpanDanTerapkan
+    jika tersimpan sama dengan 0
+        buat berubahGagal sama dengan aturStatus "Kehangatan analog berubah, tetapi gagal tersimpan"
+        kembali kini tambah berubahGagal
+    selesai jika
+    jika kini sama dengan 1
+        buat berubah sama dengan aturStatus "Kehangatan analog hidup"
+        kembali kini tambah berubah
+    selesai jika
+    buat berubahDua sama dengan aturStatus "Kehangatan analog mati"
+    kembali kini tambah berubahDua
+selesai fungsi
+fungsi ubahSuaraGlobal kini berjenis angka menghasilkan angka
+    ubah suaraGlobal sama dengan kini
+    jika kini sama dengan 0
+        matikan suara global
+    selesai jika
+    buat tersimpan sama dengan simpanDanTerapkan
+    jika tersimpan sama dengan 0
+        buat berubahGagal sama dengan aturStatus "Suara semua aplikasi berubah, tetapi gagal tersimpan"
+        kembali kini tambah berubahGagal
+    selesai jika
+    jika kini sama dengan 1
+        buat berubah sama dengan aturStatus "Suara semua aplikasi hidup"
+        kembali kini tambah berubah
+    selesai jika
+    buat berubahDua sama dengan aturStatus "Suara semua aplikasi mati"
+    kembali kini tambah berubahDua
+selesai fungsi
+fungsi terapkanPreset nomor berjenis angka menghasilkan teks
+    jika nomor sama dengan 1
+        ubah karakter31 sama dengan 0
+        ubah karakter44 sama dengan 0
+        ubah karakter60 sama dengan 0
+        ubah karakter100 sama dengan 0
+        ubah karakter160 sama dengan 0
+        ubah karakter250 sama dengan 0
+        ubah karakter400 sama dengan 0
+        ubah karakter630 sama dengan 0
+        ubah karakter1000 sama dengan 0
+        ubah karakter1600 sama dengan 0
+        ubah karakter2500 sama dengan 0
+        ubah karakter4000 sama dengan 0
+        ubah karakter6300 sama dengan 0
+        ubah karakter10000 sama dengan 0
+        ubah karakter16000 sama dengan 0
+        kembali "Rata"
+    selesai jika
+    jika nomor sama dengan 2
+        ubah karakter31 sama dengan 4
+        ubah karakter44 sama dengan 5
+        ubah karakter60 sama dengan 4
+        ubah karakter100 sama dengan 3
+        ubah karakter160 sama dengan 2
+        ubah karakter250 sama dengan 0 kurang 1
+        ubah karakter400 sama dengan 0
+        ubah karakter630 sama dengan 0
+        ubah karakter1000 sama dengan 0
+        ubah karakter1600 sama dengan 0
+        ubah karakter2500 sama dengan 0
+        ubah karakter4000 sama dengan 0
+        ubah karakter6300 sama dengan 0
+        ubah karakter10000 sama dengan 0
+        ubah karakter16000 sama dengan 0
+        kembali "Bass hangat"
+    selesai jika
+    jika nomor sama dengan 3
+        ubah karakter31 sama dengan 0
+        ubah karakter44 sama dengan 0
+        ubah karakter60 sama dengan 0
+        ubah karakter100 sama dengan 0
+        ubah karakter160 sama dengan 0
+        ubah karakter250 sama dengan 0
+        ubah karakter400 sama dengan 0
+        ubah karakter630 sama dengan 0
+        ubah karakter1000 sama dengan 0
+        ubah karakter1600 sama dengan 0
+        ubah karakter2500 sama dengan 1
+        ubah karakter4000 sama dengan 2
+        ubah karakter6300 sama dengan 3
+        ubah karakter10000 sama dengan 3
+        ubah karakter16000 sama dengan 2
+        kembali "Jernih"
+    selesai jika
+    ubah karakter31 sama dengan 3
+    ubah karakter44 sama dengan 4
+    ubah karakter60 sama dengan 4
+    ubah karakter100 sama dengan 3
+    ubah karakter160 sama dengan 2
+    ubah karakter250 sama dengan 0
+    ubah karakter400 sama dengan 1
+    ubah karakter630 sama dengan 2
+    ubah karakter1000 sama dengan 2
+    ubah karakter1600 sama dengan 2
+    ubah karakter2500 sama dengan 1
+    ubah karakter4000 sama dengan 1
+    ubah karakter6300 sama dengan 0
+    ubah karakter10000 sama dengan 0
+    ubah karakter16000 sama dengan 0
+    kembali "Dangdut lembut"
+selesai fungsi
+fungsi pilihPreset kini berjenis angka menghasilkan angka
+    buat namaPreset sama dengan terapkanPreset kini
+    buat tersimpan sama dengan simpanDanTerapkan
+    jika tersimpan sama dengan 0
+        buat berubahGagal sama dengan aturStatus ("Preset " tambah namaPreset tambah " diterapkan, tetapi gagal tersimpan")
+        kembali kini tambah berubahGagal
+    selesai jika
+    buat berubah sama dengan aturStatus ("Preset " tambah namaPreset tambah " diterapkan dan tersimpan")
+    kembali kini tambah berubah
+selesai fungsi
+fungsi aturUlangBunyi kini berjenis angka menghasilkan angka
+    buat namaPreset sama dengan terapkanPreset 1
+    ubah volumeKiri sama dengan 100
+    ubah volumeKanan sama dengan 100
+    ubah perSaluran sama dengan 0
+    ubah jalurRendah sama dengan 0
+    ubah jalurTengah sama dengan 0
+    ubah jalurTinggi sama dengan 0
+    ubah kehangatan sama dengan 1
+    buat tersimpan sama dengan simpanDanTerapkan
+    jika tersimpan sama dengan 0
+        buat berubahGagal sama dengan aturStatus "Bunyi diatur ulang, tetapi gagal tersimpan"
+        kembali kini tambah berubahGagal
+    selesai jika
+    buat berubah sama dengan aturStatus "Bunyi diatur ulang. Karakter rata, volume penuh."
+    kembali kini tambah berubah
+selesai fungsi
+fungsi batalAturUlang kini berjenis angka menghasilkan angka
+    buat berubah sama dengan aturStatus "Pengaturan ulang dibatalkan"
+    kembali kini tambah berubah
+selesai fungsi

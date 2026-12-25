@@ -1,0 +1,154 @@
+fungsi aturStatus pesan berjenis teks menghasilkan angka
+    ubah statusEqualizer sama dengan pesan
+    kembali 1
+selesai fungsi
+fungsi angkaKeTeks nilai berjenis angka menghasilkan teks
+    buat bulat sama dengan nilai kurang sisaBagi nilai 1
+    jika bulat sama dengan 0
+        kembali "0"
+    selesai jika
+    buat tanda sama dengan ""
+    jika bulat kurang dari 0
+        ubah tanda sama dengan "-"
+        ubah bulat sama dengan 0 kurang bulat
+    selesai jika
+    buat hasil sama dengan ""
+    ulangi selama bulat lebih dari 0
+        buat sisaDigit sama dengan sisaBagi bulat 10
+        buat hurufDigit sama dengan "0"
+        jika sisaDigit sama dengan 1
+            ubah hurufDigit sama dengan "1"
+        selesai jika
+        jika sisaDigit sama dengan 2
+            ubah hurufDigit sama dengan "2"
+        selesai jika
+        jika sisaDigit sama dengan 3
+            ubah hurufDigit sama dengan "3"
+        selesai jika
+        jika sisaDigit sama dengan 4
+            ubah hurufDigit sama dengan "4"
+        selesai jika
+        jika sisaDigit sama dengan 5
+            ubah hurufDigit sama dengan "5"
+        selesai jika
+        jika sisaDigit sama dengan 6
+            ubah hurufDigit sama dengan "6"
+        selesai jika
+        jika sisaDigit sama dengan 7
+            ubah hurufDigit sama dengan "7"
+        selesai jika
+        jika sisaDigit sama dengan 8
+            ubah hurufDigit sama dengan "8"
+        selesai jika
+        jika sisaDigit sama dengan 9
+            ubah hurufDigit sama dengan "9"
+        selesai jika
+        ubah hasil sama dengan hurufDigit tambah hasil
+        ubah bulat sama dengan (bulat kurang sisaDigit) bagi 10
+    selesai ulangi
+    kembali tanda tambah hasil
+selesai fungsi
+fungsi batas nilai berjenis angka bawah berjenis angka atas berjenis angka menghasilkan angka
+    jika nilai kurang dari bawah
+        kembali bawah
+    selesai jika
+    jika nilai lebih dari atas
+        kembali atas
+    selesai jika
+    kembali nilai
+selesai fungsi
+fungsi teksPengaturan menghasilkan teks
+    buat isi sama dengan angkaKeTeks karakter31 tambah " " tambah angkaKeTeks karakter44 tambah " " tambah angkaKeTeks karakter60 tambah " " tambah angkaKeTeks karakter100 tambah " " tambah angkaKeTeks karakter160
+    ubah isi sama dengan isi tambah " " tambah angkaKeTeks karakter250 tambah " " tambah angkaKeTeks karakter400 tambah " " tambah angkaKeTeks karakter630 tambah " " tambah angkaKeTeks karakter1000 tambah " " tambah angkaKeTeks karakter1600
+    ubah isi sama dengan isi tambah " " tambah angkaKeTeks karakter2500 tambah " " tambah angkaKeTeks karakter4000 tambah " " tambah angkaKeTeks karakter6300 tambah " " tambah angkaKeTeks karakter10000 tambah " " tambah angkaKeTeks karakter16000
+    ubah isi sama dengan isi tambah " " tambah angkaKeTeks volumeKiri tambah " " tambah angkaKeTeks volumeKanan tambah " " tambah angkaKeTeks perSaluran
+    ubah isi sama dengan isi tambah " " tambah angkaKeTeks jalurRendah tambah " " tambah angkaKeTeks jalurTengah tambah " " tambah angkaKeTeks jalurTinggi tambah " " tambah angkaKeTeks kehangatan tambah " " tambah angkaKeTeks suaraGlobal
+    kembali isi
+selesai fungsi
+fungsi simpanDanTerapkan menghasilkan angka
+    buat tersimpan sama dengan 0
+    jika simpanTeksAtomik "pengaturan-equalizer.txt" teksPengaturan
+        ubah tersimpan sama dengan 1
+    selesai jika
+    jika suaraGlobal sama dengan 1
+        terapkan suara global
+    selesai jika
+    kembali tersimpan
+selesai fungsi
+fungsi ambilNilaiKe isi berjenis teks nomor berjenis angka menghasilkan angka
+    buat b sama dengan teksByte isi
+    buat bidang sama dengan 1
+    buat hasil sama dengan 0
+    buat tanda sama dengan 1
+    buat i sama dengan 1
+    ulangi selama i kurang dari panjang b tambah 1
+        buat c sama dengan ambilByte b i
+        jika c sama dengan 32
+            jika bidang sama dengan nomor
+                kembali tanda kali hasil
+            selesai jika
+            ubah bidang sama dengan bidang tambah 1
+            ubah hasil sama dengan 0
+            ubah tanda sama dengan 1
+        kalau tidak
+            jika c sama dengan 45
+                ubah tanda sama dengan 0 kurang 1
+            kalau tidak
+                jika c lebih dari 47 dan c kurang dari 58
+                    ubah hasil sama dengan hasil kali 10 tambah c kurang 48
+                selesai jika
+            selesai jika
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    jika bidang sama dengan nomor
+        kembali tanda kali hasil
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi muatPengaturan menghasilkan angka
+    jika adaBerkas "pengaturan-equalizer.txt"
+        buat isi sama dengan bacaTeks "pengaturan-equalizer.txt"
+        ubah karakter31 sama dengan batas (ambilNilaiKe isi 1) (0 kurang 12) 12
+        ubah karakter44 sama dengan batas (ambilNilaiKe isi 2) (0 kurang 12) 12
+        ubah karakter60 sama dengan batas (ambilNilaiKe isi 3) (0 kurang 12) 12
+        ubah karakter100 sama dengan batas (ambilNilaiKe isi 4) (0 kurang 12) 12
+        ubah karakter160 sama dengan batas (ambilNilaiKe isi 5) (0 kurang 12) 12
+        ubah karakter250 sama dengan batas (ambilNilaiKe isi 6) (0 kurang 12) 12
+        ubah karakter400 sama dengan batas (ambilNilaiKe isi 7) (0 kurang 12) 12
+        ubah karakter630 sama dengan batas (ambilNilaiKe isi 8) (0 kurang 12) 12
+        ubah karakter1000 sama dengan batas (ambilNilaiKe isi 9) (0 kurang 12) 12
+        ubah karakter1600 sama dengan batas (ambilNilaiKe isi 10) (0 kurang 12) 12
+        ubah karakter2500 sama dengan batas (ambilNilaiKe isi 11) (0 kurang 12) 12
+        ubah karakter4000 sama dengan batas (ambilNilaiKe isi 12) (0 kurang 12) 12
+        ubah karakter6300 sama dengan batas (ambilNilaiKe isi 13) (0 kurang 12) 12
+        ubah karakter10000 sama dengan batas (ambilNilaiKe isi 14) (0 kurang 12) 12
+        ubah karakter16000 sama dengan batas (ambilNilaiKe isi 15) (0 kurang 12) 12
+        ubah volumeKiri sama dengan batas (ambilNilaiKe isi 16) 0 100
+        ubah volumeKanan sama dengan batas (ambilNilaiKe isi 17) 0 100
+        ubah perSaluran sama dengan batas (ambilNilaiKe isi 18) 0 1
+        ubah jalurRendah sama dengan batas (ambilNilaiKe isi 19) (0 kurang 12) 12
+        ubah jalurTengah sama dengan batas (ambilNilaiKe isi 20) (0 kurang 12) 12
+        ubah jalurTinggi sama dengan batas (ambilNilaiKe isi 21) (0 kurang 12) 12
+        ubah kehangatan sama dengan batas (ambilNilaiKe isi 22) 0 1
+        ubah suaraGlobal sama dengan batas (ambilNilaiKe isi 23) 0 1
+        kembali 1
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi utama menghasilkan angka
+    buat dimuat sama dengan muatPengaturan
+    ucapkan "PLA Equalizer versi 1.0.0"
+    jika suaraGlobal sama dengan 1
+        terapkan suara global
+    selesai jika
+    jika dimuat sama dengan 1
+        buat berubah sama dengan aturStatus "Siap. Pengaturan lama dimuat."
+        kembali berubah
+    selesai jika
+    buat berubahDua sama dengan aturStatus "Siap. Pilih lagu atau nada contoh."
+    kembali berubahDua
+selesai fungsi
+fungsi pilihMenuBeranda kini berjenis angka menghasilkan angka
+    kembali kini
+selesai fungsi

@@ -41,7 +41,11 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SUMBER: nusantara/badan/badan-equalizer.nusantara
+  # Badan terpisah per bagian di nusantara/bagian,
+  # digabung bangun.py urut nama berkas: kepala-beranda,
+  # equalizer-crossover layar, pengaturan-utama,
+  # pemilih-lagu, pemutar, equalizer-crossover fungsi.
+  SUMBER: nusantara/bagian
   DEX_PENYUSUN: hasil-ci/penyusun-nusantara.dex
   # Sidik sertifikat kunci bersama PLA (publik). Bukan secret.
   SIDIK_PLA_WAJIB: "3CF4FFF173AF5E17D9F318F3B871E056227BA1CABA543FEF25E7A351E113C28F"
@@ -70,7 +74,7 @@ jobs:
           test -f ci/periksa_apk.py
           test -f ci/susun_gabungan.py
           test -f nusantara/penyusun/penyusun-umum5.nusantara
-          test -f "$SUMBER"
+          test -d "$SUMBER"
 
       - name: Periksa dexdump resmi runner (gerbang DEX)
         run: |

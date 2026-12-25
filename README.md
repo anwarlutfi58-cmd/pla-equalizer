@@ -21,3 +21,13 @@ CI menyusun dua tahap tanpa JDK dan Gradle: cermin menyusun
 penyusun Nusantara, lalu penyusun Nusantara menyusun aplikasi ini.
 Bila secret kunci bersama PLA belum dipasang, APK berlabel uji dan
 tidak masuk PLA Store.
+
+Badan aplikasi terpisah per bagian di `nusantara/bagian/`:
+kepala-beranda, layar equalizer/crossover, pengaturan-utama,
+pemilih-lagu, pemutar, dan fungsi equalizer/crossover.
+`ci/bangun.py` menggabungkannya urut nama berkas sebelum
+penyusun bekerja, supaya memperbaiki satu bagian tidak
+mengutak-atik bagian lain. Penyusun Bahasa Nusantara sendiri
+belum mendukung impor antar berkas, jadi pemisahan ini di
+tingkat berkas badan dan modul runtime penyusun, bukan
+impor bahasa.

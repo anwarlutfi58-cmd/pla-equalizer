@@ -49,8 +49,9 @@ def periksa_pohon(akar):
 
 
 # Tambalan pohon final 2026-12-19: ukuran Bos folder java/xml hilang
-# dijaga terang + daftar putih tepat 14 jalur.
-JALUR_WAJIB = ['.github/workflows/build.yml', '.gitignore', 'CATATAN-RILIS.md', 'README.md', 'ci/bangun.py', 'ci/gerbang.py', 'ci/gerbang_softfail.py', 'ci/periksa_apk.py', 'ci/susun_gabungan.py', 'nusantara/badan/badan-equalizer.nusantara', 'nusantara/penyusun/penyusun-umum5.nusantara', 'nusantara/pustaka/equalizer-nusantara.nusantara', 'nusantara/sumber-daya/pembangkit-sumber-daya.nusantara', 'nusantara/uji/uji-equalizer.nusantara']
+# dijaga terang + daftar putih tepat 19 jalur
+# (badan terpisah enam berkas bagian sejak v1.0.18).
+JALUR_WAJIB = ['.github/workflows/build.yml', '.gitignore', 'CATATAN-RILIS.md', 'README.md', 'ci/bangun.py', 'ci/gerbang.py', 'ci/gerbang_softfail.py', 'ci/periksa_apk.py', 'ci/susun_gabungan.py', 'nusantara/bagian/01-kepala-beranda.nusantara', 'nusantara/bagian/02-equalizer-crossover-layar.nusantara', 'nusantara/bagian/03-pengaturan-utama.nusantara', 'nusantara/bagian/04-pemilih-lagu.nusantara', 'nusantara/bagian/05-pemutar.nusantara', 'nusantara/bagian/06-equalizer-crossover-fungsi.nusantara', 'nusantara/penyusun/penyusun-umum5.nusantara', 'nusantara/pustaka/equalizer-nusantara.nusantara', 'nusantara/sumber-daya/pembangkit-sumber-daya.nusantara', 'nusantara/uji/uji-equalizer.nusantara']
 FOLDER_TERLARANG = {"java", "xml", "gradle"}
 
 def periksa_daftar_putih(akar):
@@ -75,7 +76,7 @@ def periksa_daftar_putih(akar):
             if os.path.islink(penuh):
                 masalah.append("berkas symlink dilarang: %s" % rel)
     for rel in sorted(set(terlihat) - set(JALUR_WAJIB)):
-        masalah.append("berkas di luar daftar putih 14 jalur: %s" % rel)
+        masalah.append("berkas di luar daftar putih 19 jalur: %s" % rel)
     for rel in sorted(set(JALUR_WAJIB) - set(terlihat)):
         masalah.append("berkas wajib hilang: %s" % rel)
     return masalah
