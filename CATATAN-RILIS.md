@@ -1,5 +1,29 @@
 # Catatan Rilis PLA Equalizer
 
+Versi uji 1.0.16 (25 Desember 2026, perbaikan hasil
+pemilih dari uji Bos): v1.0.14 dan v1.0.15 masih error
+ketika memilih lagu. Audit DEX menemukan hasil pilihan
+bisa gagal diam-diam: konteks tidak disegarkan dari
+layar penerima hasil, galat hasil ditelan tanpa
+pengumuman, catatan crash palsu dari cadangan pemilih
+diumumkan pada ketukan berikutnya, dan penanda tahap
+ditulis selesai sebelum lagu tersimpan. Kini konteks
+dipasang dari layar penerima, galat hasil diumumkan
+dengan nama galat persisnya, catatan palsu dihapus,
+tahap selesai hanya sesudah lagu tersimpan atau
+pilihan dibatalkan. Intent pemilih bentuk terbukti
+v1.0.12 tanpa addFlags, izin menetap hanya bila HP
+memberikannya, perkerasan Putar utuh. Kunci uji tetap
+RSA 2048 bit di luar repo, bukan kunci bersama PLA,
+tidak masuk PLA Store. Belum terbukti di Galaxy A06,
+menunggu uji Bos.
+
+Versi uji 1.0.15 (25 Desember 2026): intent pemilih
+dikembalikan ke bentuk v1.0.12 tanpa addFlags, izin
+menetap dimasker dari flag hasil, galat pemilih dan
+hasil diumumkan dengan nama galat persisnya. Masih
+error memilih lagu di HP Bos, digantikan v1.0.16.
+
 Versi uji 1.0.14 (24 Desember 2026, perbaikan pemilih
 berkas dari uji Bos): pemilih berkas v1.0.13 crash saat
 diketuk. Seluruh jalur pilih lagu kini dalam penangkap
