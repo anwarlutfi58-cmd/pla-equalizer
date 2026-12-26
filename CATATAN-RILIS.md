@@ -1,5 +1,41 @@
 # Catatan Rilis PLA Equalizer
 
+Versi uji 1.0.21 (26 Desember 2026, perbaikan dari
+uji Bos): Bos melaporkan tombol Kembali dari menu
+membuat lagu sunyi, status tetap memutar, harus Stop
+lalu Putar dari nol, dan suara patah-patah berselang.
+Akar sunyi bukan onDestroy lagi: tungguJeda memeriksa
+isFinishing pada konteks layar depan; menu yang baru
+finish terbaca sebelum Beranda onResume, jadi utas
+audio menganggap navigasi biasa sebagai perintah
+berhenti. Blok isFinishing di tungguJeda dihapus
+berpasangan penyusun umum5 dan cermin susun_gabungan
+kedua repo; sinyal berhenti hanya mintaBerhenti dari
+berhentiLagu, tombol Putar/Berhenti dan onDestroy
+Beranda. Gerbang periksa_apk kedua repo kini menolak
+tungguJeda yang memanggil Activity.isFinishing dan
+mewajibkan prioritas utas audio, terbukti menolak APK
+v1.0.20 lama. Patah-patah diperbaiki tanpa mengubah
+karakter, volume, atau hasil DSP: penampung
+AudioTrack max(4x minBuffer, 65536) cap 131072 byte,
+prioritas utas audio -16 lewat
+Process.setThreadPriority, chunk codec di atas 4096
+short diiris sampai habis tidak dibuang lagi (FLAC,
+WAV, blok besar), write diulang sampai tuntas dan
+berhenti membatalkan sisa, play sesudah write pertama
+berhasil termasuk sesudah ganti laju sampel, nada
+contoh, dan PCM. Bootstrap gen1 sama gen2
+byte-identik, dexdump resmi dan soft-fail bersih.
+Badan terpisah pemilih, pemutar, dan
+equalizer/crossover tidak diubah. Aturan bahasa 0.9
+tidak berubah, label tepat sekali, satu tombol
+Putar/Berhenti utuh. Kunci uji tetap RSA 2048 bit di
+luar repo, bukan kunci bersama PLA, tidak masuk PLA
+Store. Emulator repro rusak pada sesi ini, jadi bunyi
+sesudah kembali dari menu dan hilangnya patah-patah
+belum terbukti di Galaxy A06, menunggu vonis Bos;
+bukti deterministiknya gerbang DEX di atas.
+
 Versi uji 1.0.20 (25 Desember 2026, perbaikan dari
 uji Bos): Bos melaporkan lagu mati sesudah keluar
 menu Equalizer/Crossover/Preset, sedangkan status
