@@ -4,20 +4,29 @@ fungsi tekanPutarBerhenti kini berjenis angka menghasilkan angka
         ubah laguBerbunyi sama dengan 0
         ubah labelPutar sama dengan "Putar"
         jika hasilBerhenti sama dengan 1
+            jika nadaBerbunyi sama dengan 1
+                ubah nadaBerbunyi sama dengan 0
+                buat berubahNada sama dengan aturStatus "Nada contoh dihentikan"
+                kembali kini tambah berubahNada
+            selesai jika
+            ubah nadaBerbunyi sama dengan 0
             buat berubah sama dengan aturStatus "Lagu dihentikan"
             kembali kini tambah berubah
         selesai jika
+        ubah nadaBerbunyi sama dengan 0
         buat berubahKosong sama dengan aturStatus "Tidak ada lagu yang berbunyi"
         kembali kini tambah berubahKosong
     selesai jika
     buat hasilPutar sama dengan putar lagu
     jika hasilPutar sama dengan 1
         ubah laguBerbunyi sama dengan 1
+        ubah nadaBerbunyi sama dengan 0
         ubah labelPutar sama dengan "Berhenti"
         buat berubahDua sama dengan aturStatus "Lagu diputar"
         kembali kini tambah berubahDua
     selesai jika
     ubah laguBerbunyi sama dengan 0
+    ubah nadaBerbunyi sama dengan 0
     ubah labelPutar sama dengan "Putar"
     buat berubahGagal sama dengan aturStatus "Lagu belum bisa diputar"
     kembali kini tambah berubahGagal
@@ -25,9 +34,23 @@ selesai fungsi
 fungsi tekanNadaContoh kini berjenis angka menghasilkan angka
     buat hasilNada sama dengan putar nada contoh
     jika hasilNada sama dengan 1
+        ubah laguBerbunyi sama dengan 1
+        ubah nadaBerbunyi sama dengan 1
+        ubah labelPutar sama dengan "Berhenti"
         buat berubah sama dengan aturStatus "Nada contoh diputar"
         kembali kini tambah berubah
     selesai jika
+    jika laguBerbunyi sama dengan 1
+        jika nadaBerbunyi sama dengan 1
+            buat berubahNada sama dengan aturStatus "Nada contoh diputar"
+            kembali kini tambah berubahNada
+        selesai jika
+        buat berubahLagu sama dengan aturStatus "Lagu diputar"
+        kembali kini tambah berubahLagu
+    selesai jika
+    ubah laguBerbunyi sama dengan 0
+    ubah nadaBerbunyi sama dengan 0
+    ubah labelPutar sama dengan "Putar"
     buat berubahGagal sama dengan aturStatus "Nada contoh belum bisa diputar"
     kembali kini tambah berubahGagal
 selesai fungsi

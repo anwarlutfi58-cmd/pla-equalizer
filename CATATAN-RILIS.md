@@ -1,5 +1,51 @@
 # Catatan Rilis PLA Equalizer
 
+Versi uji 1.0.22 (26 Desember 2026, audit diam-diam
+atas v1.0.21 terkirim, vonis Bos atas v1.0.21 belum
+ada): empat cacat yang sudah ketemu ditambal supaya
+Bos tidak menguji versi yang cacatnya diketahui.
+Pertama, status dan tombol tidak disinkronkan saat
+utas audio mati sendiri: ekor jalankanAudio kini
+menulis balik laguBerbunyi, nadaBerbunyi, labelPutar,
+dan statusEqualizer dari keadaan nyata sebelum
+keadaanAudio dinolkan, lagu atau nada selesai dan
+gagal terbaca jelas, nada contoh ikut memasang label
+Berhenti, dan onResume tiap layar menyegarkan status
+dari keadaanAudio lalu tulisan layar. Kedua,
+berhentiLagu di onDestroy Beranda kini hanya bila
+isFinishing dan bukan isChangingConfigurations,
+jadi rotasi dan penghancuran Beranda di latar oleh
+sistem tidak membunuh lagu; cek itu hanya di
+onDestroy peluncur, tungguJeda dan runtime tetap
+terlarang memeriksa isFinishing. Ketiga, write
+AudioTrack negatif atau trek hilang berhenti terang
+dengan pengumuman galat dan status sinkron di
+putarBerkas, putarContoh, dan putarDataPCM; write
+nol sesaat ditunggu 10 ms, jeda bukan gagal, lima
+puluh nol berturut di luar jeda gagal terang, sisa
+chunk tidak dibuang diam-diam. Keempat, beban
+berkala utas audio dihapus: medan badan di-cache
+sekali dari Hitung, 27 Field, bacaPengaturanEq dan
+hitungKoefisien hanya jalan bila versiPengaturan
+yang dinaikkan penangan geser dan preset berubah
+atau laju sampel berubah, tanpa 22
+NoSuchFieldException dan refleksi tiap baca.
+Karakter, volume, koefisien, dan hasil DSP tidak
+diubah; kuras codec tambahan dilewati karena risiko
+mengubah urutan bunyi. Berpasangan penyusun umum5
+dan cermin susun_gabungan kedua repo, badan pemilih
+dan fungsi equalizer/crossover tidak diubah, satu
+tombol Putar/Berhenti, label tepat sekali, aturan
+bahasa 0.9 tidak berubah. Gerbang periksa_apk kedua
+repo diperluas dan terbukti menolak APK v1.0.21 lama
+serta menerima v1.0.22. Bootstrap gen1 sama gen2
+byte-identik, dexdump resmi dan soft-fail bersih.
+Kunci uji tetap RSA 2048 bit di luar repo, bukan
+kunci bersama PLA, tidak masuk PLA Store. Emulator
+rusak dini pada sesi ini, jadi bunyi, rotasi, dan
+selesai sendiri belum terbukti di Galaxy A06,
+menunggu vonis Bos.
+
 Versi uji 1.0.21 (26 Desember 2026, perbaikan dari
 uji Bos): Bos melaporkan tombol Kembali dari menu
 membuat lagu sunyi, status tetap memutar, harus Stop

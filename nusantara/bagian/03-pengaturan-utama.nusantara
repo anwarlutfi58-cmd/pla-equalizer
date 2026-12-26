@@ -66,6 +66,7 @@ fungsi teksPengaturan menghasilkan teks
     kembali isi
 selesai fungsi
 fungsi simpanDanTerapkan menghasilkan angka
+    ubah versiPengaturan sama dengan versiPengaturan tambah 1
     buat tersimpan sama dengan 0
     jika simpanTeksAtomik "pengaturan-equalizer.txt" teksPengaturan
         ubah tersimpan sama dengan 1
@@ -132,6 +133,7 @@ fungsi muatPengaturan menghasilkan angka
         ubah jalurTinggi sama dengan batas (ambilNilaiKe isi 21) (0 kurang 12) 12
         ubah kehangatan sama dengan batas (ambilNilaiKe isi 22) 0 1
         ubah suaraGlobal sama dengan batas (ambilNilaiKe isi 23) 0 1
+        ubah versiPengaturan sama dengan versiPengaturan tambah 1
         kembali 1
     selesai jika
     kembali 0

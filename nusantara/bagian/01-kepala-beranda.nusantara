@@ -37,6 +37,8 @@ buat suaraGlobal sama dengan 0
 buat statusEqualizer sama dengan "Siap. Pilih lagu atau nada contoh."
 buat labelPutar sama dengan "Putar"
 buat laguBerbunyi sama dengan 0
+buat versiPengaturan sama dengan 0
+buat nadaBerbunyi sama dengan 0
 layar Beranda utama
 judul "Beranda"
 bagian "Pemutar"
